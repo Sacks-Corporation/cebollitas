@@ -1,133 +1,136 @@
-import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import type { Ref } from 'react'
+import { NavLink } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
+import clsx from 'clsx'
 
-import { es } from '../../i18n/es'
-import { useAuth } from '../../contexts/AuthContext'
-import { NAV, canAccess, isNavGroup } from '../../lib/access'
-import type { NavGroup, NavNode } from '../../lib/access'
+export type NavLinkView = { to: string; label: string; exact?: boolean }
 
-const activeClass = 'font-semibold text-argentina-celesteDark dark:text-argentina-celeste'
+export type NavItemView =
+  | ({ kind: 'link'; key: string } & NavLinkView)
+  | { kind: 'group'; key: string; label: string; active: boolean; children: NavLinkView[] }
 
-// Filters NAV down to the nodes the current user can see. Groups keep only their
-// accessible children and are dropped entirely when none remain.
-function useVisibleNodes(): NavNode[] {
-  const { isAdmin, roles } = useAuth()
-  const visible: NavNode[] = []
-  for (const node of NAV) {
-    if (isNavGroup(node)) {
-      const children = node.children.filter((child) => canAccess(child.roles, roles, isAdmin))
-      if (children.length > 0) {
-        visible.push({ labelKey: node.labelKey, children })
-      }
-    } else if (canAccess(node.roles, roles, isAdmin)) {
-      visible.push(node)
-    }
-  }
-  return visible
+const focusRing =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400'
+
+const pillBase =
+  'flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)]'
+const pillActive = 'bg-white text-ink shadow-[0_2px_10px_rgba(60,90,130,.12)]'
+const pillIdle = 'text-ink-label hover:text-ink'
+
+export type DesktopNavProps = {
+  items: NavItemView[]
+  openKey: string | null
+  navRef: Ref<HTMLElement>
+  onToggle: (key: string) => void
+  onClose: () => void
 }
 
-function DesktopDropdown({ group }: { group: NavGroup }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  const location = useLocation()
-  const groupActive = group.children.some((child) =>
-    child.exact ? child.to === location.pathname : location.pathname.startsWith(child.to),
-  )
-
-  useEffect(() => {
-    if (!open) {
-      return
-    }
-    const onMouseDown = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onMouseDown)
-    return () => document.removeEventListener('mousedown', onMouseDown)
-  }, [open])
-
+export function DesktopNav({ items, openKey, navRef, onToggle, onClose }: DesktopNavProps) {
   return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        className={`flex items-center gap-1 ${groupActive ? activeClass : ''}`}
-      >
-        {es[group.labelKey]}
-        <ChevronDown size={14} className={`transition ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open ? (
-        <div className="absolute left-0 top-full z-20 mt-1 flex min-w-48 flex-col rounded-md border border-argentina-celeste/20 bg-white p-1 shadow-lg dark:bg-argentina-navy">
-          {group.children.map((child) => (
+    <nav
+      ref={navRef}
+      className="hidden items-center gap-0.5 rounded-full bg-app-surface-muted p-1 lg:flex"
+    >
+      {items.map((item) => {
+        if (item.kind === 'link') {
+          return (
             <NavLink
-              key={child.to}
-              to={child.to}
-              end={child.exact}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `rounded px-3 py-2 transition hover:bg-argentina-celeste/10 dark:hover:bg-argentina-celeste/20 ${
-                  isActive ? activeClass : ''
-                }`
-              }
+              key={item.key}
+              to={item.to}
+              end={item.exact}
+              className={({ isActive }) => clsx(pillBase, focusRing, isActive ? pillActive : pillIdle)}
             >
-              {es[child.labelKey]}
+              {item.label}
             </NavLink>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  )
-}
+          )
+        }
 
-export function DesktopNav() {
-  const nodes = useVisibleNodes()
-  return (
-    <nav className="hidden items-center gap-3 text-sm sm:flex">
-      {nodes.map((node) =>
-        isNavGroup(node) ? (
-          <DesktopDropdown key={node.labelKey} group={node} />
-        ) : (
-          <NavLink
-            key={node.to}
-            to={node.to}
-            end={node.exact}
-            className={({ isActive }) => (isActive ? activeClass : '')}
-          >
-            {es[node.labelKey]}
-          </NavLink>
-        ),
-      )}
+        const open = openKey === item.key
+        return (
+          <div key={item.key} className="relative">
+            <button
+              type="button"
+              onClick={() => onToggle(item.key)}
+              aria-expanded={open}
+              aria-haspopup="true"
+              className={clsx(pillBase, focusRing, item.active || open ? pillActive : pillIdle)}
+            >
+              {item.label}
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className={clsx('transition-transform duration-[250ms]', open && 'rotate-180')}
+              />
+            </button>
+            {open ? (
+              <div className="absolute left-0 top-[calc(100%+10px)] z-[80] flex min-w-[220px] animate-dropdown-pop flex-col rounded-[20px] border border-app-border-soft bg-white p-1.5 shadow-[0_18px_40px_rgba(60,90,130,.16)]">
+                {item.children.map((child) => (
+                  <NavLink
+                    key={child.to}
+                    to={child.to}
+                    end={child.exact}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      clsx(
+                        'flex items-center justify-between gap-3 rounded-[14px] px-3.5 py-2.5 text-sm transition-colors',
+                        focusRing,
+                        isActive
+                          ? 'bg-primary-50 font-semibold text-primary-700'
+                          : 'font-medium text-ink hover:bg-app-hover'
+                      )
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {child.label}
+                        {isActive ? (
+                          <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#6FA3D6]" />
+                        ) : null}
+                      </>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        )
+      })}
     </nav>
   )
 }
 
-export function MobileNav({ onNavigate }: { onNavigate: () => void }) {
-  const nodes = useVisibleNodes()
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded px-2 py-2 transition hover:bg-argentina-celeste/10 dark:hover:bg-argentina-celeste/20 ${
-      isActive ? activeClass : ''
-    }`
+export type MobileNavProps = {
+  items: NavItemView[]
+  onNavigate: () => void
+}
 
+const mobileLink = ({ isActive }: { isActive: boolean }) =>
+  clsx(
+    'flex min-h-[44px] items-center justify-between rounded-[14px] px-3.5 text-sm transition-colors',
+    focusRing,
+    isActive
+      ? 'bg-primary-50 font-semibold text-primary-700'
+      : 'font-medium text-ink hover:bg-app-hover'
+  )
+
+export function MobileNav({ items, onNavigate }: MobileNavProps) {
   return (
     <>
-      {nodes.map((node) =>
-        isNavGroup(node) ? (
-          <div key={node.labelKey} className="flex flex-col">
-            <span className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              {es[node.labelKey]}
+      {items.map((item) =>
+        item.kind === 'group' ? (
+          <div key={item.key} className="flex flex-col gap-0.5">
+            <span className="px-3.5 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              {item.label}
             </span>
-            {node.children.map((child) => (
-              <NavLink key={child.to} to={child.to} end={child.exact} onClick={onNavigate} className={(state) => `ml-2 ${linkClass(state)}`}>
-                {es[child.labelKey]}
+            {item.children.map((child) => (
+              <NavLink key={child.to} to={child.to} end={child.exact} onClick={onNavigate} className={mobileLink}>
+                {child.label}
               </NavLink>
             ))}
           </div>
         ) : (
-          <NavLink key={node.to} to={node.to} end={node.exact} onClick={onNavigate} className={linkClass}>
-            {es[node.labelKey]}
+          <NavLink key={item.key} to={item.to} end={item.exact} onClick={onNavigate} className={mobileLink}>
+            {item.label}
           </NavLink>
         ),
       )}

@@ -50,42 +50,32 @@ export function Footer({
     return <footer className="px-4 pb-6 text-center text-[13px] text-ink-muted">{copyright}</footer>
   }
 
+  const linkClass =
+    'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-ink-secondary transition-colors hover:bg-app-surface-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white'
+
   return (
-    <footer className="border-t border-argentina-celeste/30 bg-argentina-celeste/10 px-4 py-4 text-xs text-argentina-navy dark:bg-argentina-navy dark:text-gray-200">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 sm:flex-row">
-        <p className="text-center sm:text-left">
+    <footer className="px-4 pb-6">
+      <div className="mx-auto flex max-w-[1152px] flex-wrap items-center justify-between gap-3 rounded-[22px] border border-app-border bg-white/60 px-5 py-3.5 text-[13px] text-ink-label dark:border-white/10 dark:bg-white/5 dark:text-gray-300">
+        <p>
           <span>{copyright}</span>
-          {version ? <span className="ml-2 opacity-70">v{version}</span> : null}
+          {version ? <span className="ml-1.5 opacity-70">v{version}</span> : null}
         </p>
         {(contactEmail || githubUrl || contractUrl) && (
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center gap-1">
             {contactEmail ? (
-              <a
-                href={`mailto:${contactEmail}`}
-                className="flex items-center gap-1 hover:underline focus:outline-none focus:underline"
-              >
+              <a href={`mailto:${contactEmail}`} className={linkClass}>
                 <Mail size={14} aria-hidden="true" />
                 <span>{contactLabel ?? contactEmail}</span>
               </a>
             ) : null}
             {githubUrl ? (
-              <a
-                href={githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:underline focus:outline-none focus:underline"
-              >
+              <a href={githubUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
                 <GithubIcon size={14} />
                 <span>{githubLabel ?? 'GitHub'}</span>
               </a>
             ) : null}
             {contractUrl ? (
-              <a
-                href={contractUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:underline focus:outline-none focus:underline"
-              >
+              <a href={contractUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
                 <FileText size={14} aria-hidden="true" />
                 <span>{contractLabel ?? 'Contract'}</span>
               </a>

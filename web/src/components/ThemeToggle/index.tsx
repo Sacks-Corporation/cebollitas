@@ -1,1 +1,1 @@
-export { ThemeToggle } from './ThemeToggle'
+export { ThemeToggleContainer as ThemeToggle } from './ThemeToggle.container'

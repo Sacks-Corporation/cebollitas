@@ -1,1 +1,1 @@
-export { RankingsPage } from './RankingsPage'
+export { RankingsPageContainer as RankingsPage } from './RankingsPage.container'
