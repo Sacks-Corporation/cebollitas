@@ -13,13 +13,28 @@ html.dark {
 html,
 body {
   margin: 0;
-  @apply bg-white dark:bg-argentina-navyDeep;
+  @apply bg-app-bg dark:bg-argentina-navyDeep;
 }
 
 body {
-  @apply text-argentina-navy antialiased dark:text-white;
+  @apply font-sans text-ink antialiased dark:text-white;
+}
+
+::selection {
+  background: #cfe3f5;
 }
 
 #root {
   @apply min-h-screen;
+}
+
+@layer components {
+  /* Soft multi-color backdrop used by the login screen. */
+  .login-backdrop {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(700px 500px at 15% 10%, #ddebfa 0%, rgba(221, 235, 250, 0) 70%),
+      radial-gradient(600px 460px at 90% 20%, #ece4fb 0%, rgba(236, 228, 251, 0) 70%),
+      radial-gradient(600px 460px at 50% 110%, #fdeedf 0%, rgba(253, 238, 223, 0) 70%);
+  }
 }

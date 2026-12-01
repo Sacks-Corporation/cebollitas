@@ -15,10 +15,13 @@ function GithubIcon({ size = 14 }: { size?: number }) {
   )
 }
 
-type FooterProps = {
+export type FooterVariant = 'default' | 'minimal'
+
+export type FooterProps = {
+  variant: FooterVariant
   companyName: string
   rightsText: string
-  year?: number
+  year: number
   version?: string
   contactEmail?: string
   contactLabel?: string
@@ -29,9 +32,10 @@ type FooterProps = {
 }
 
 export function Footer({
+  variant,
   companyName,
   rightsText,
-  year = new Date().getFullYear(),
+  year,
   version,
   contactEmail,
   contactLabel,
@@ -40,11 +44,17 @@ export function Footer({
   contractUrl,
   contractLabel,
 }: FooterProps) {
+  const copyright = `© ${year} ${companyName} · ${rightsText}`
+
+  if (variant === 'minimal') {
+    return <footer className="px-4 pb-6 text-center text-[13px] text-ink-muted">{copyright}</footer>
+  }
+
   return (
     <footer className="border-t border-argentina-celeste/30 bg-argentina-celeste/10 px-4 py-4 text-xs text-argentina-navy dark:bg-argentina-navy dark:text-gray-200">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 sm:flex-row">
         <p className="text-center sm:text-left">
-          <span>© {year} {companyName} · {rightsText}</span>
+          <span>{copyright}</span>
           {version ? <span className="ml-2 opacity-70">v{version}</span> : null}
         </p>
         {(contactEmail || githubUrl || contractUrl) && (
