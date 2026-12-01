@@ -13,12 +13,16 @@ export const palette = {
   surfaceMuted: '#EEF3F9',
   border: '#E8EEF5',
   borderStrong: '#D6E2EF',
+  borderSoft: '#E6EDF5',
+  hover: '#F5F8FC',
+  chip: '#F0F4F9',
 
   // Text
   text: '#22324A',
   textSecondary: '#4A5A70',
   textMuted: '#6B7A90',
   textDisabled: '#7A889C',
+  textLabel: '#5A6A80',
 
   // Primary (celeste)
   primary: {

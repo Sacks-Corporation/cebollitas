@@ -37,4 +37,58 @@ body {
       radial-gradient(600px 460px at 90% 20%, #ece4fb 0%, rgba(236, 228, 251, 0) 70%),
       radial-gradient(600px 460px at 50% 110%, #fdeedf 0%, rgba(253, 238, 223, 0) 70%);
   }
+
+  /* App shell backdrop (header/main/footer), fixed behind scrolling content. */
+  .app-backdrop {
+    background-color: var(--bg);
+    background-attachment: fixed;
+    background-image:
+      radial-gradient(640px 420px at 8% -6%, #e1edfa 0%, rgba(225, 237, 250, 0) 70%),
+      radial-gradient(520px 400px at 96% 4%, #efe8fb 0%, rgba(239, 232, 251, 0) 70%),
+      radial-gradient(520px 420px at 60% 100%, #fdf1e4 0%, rgba(253, 241, 228, 0) 70%);
+  }
+
+  .dark .app-backdrop {
+    background-color: #1f3550;
+    background-image: none;
+  }
+
+  /* Podium cards: gradient + colored glow per place. */
+  .podium-gold {
+    background: linear-gradient(160deg, #fff6dd, #ffe6ae);
+    box-shadow: 0 14px 34px rgba(240, 190, 90, 0.22);
+  }
+  .podium-silver {
+    background: linear-gradient(160deg, #f3f6fb, #dde6f1);
+    box-shadow: 0 14px 34px rgba(120, 150, 190, 0.18);
+  }
+  .podium-bronze {
+    background: linear-gradient(160deg, #fff0e6, #f9d9c5);
+    box-shadow: 0 14px 34px rgba(220, 150, 110, 0.2);
+  }
+
+  .podium-bar-gold {
+    background: linear-gradient(90deg, #f7c96b, #f2b24a);
+  }
+  .podium-bar-silver {
+    background: linear-gradient(90deg, #afc3db, #8fa9c8);
+  }
+  .podium-bar-bronze {
+    background: linear-gradient(90deg, #f1b793, #e59c74);
+  }
+
+  /* Attendance bar of the ranking list rows. */
+  .rank-bar {
+    background: linear-gradient(90deg, #bcd7f2, #cdbff0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-up-lg,
+  .animate-grow-x,
+  .animate-grow-x-lg,
+  .animate-dropdown-pop {
+    animation: none;
+  }
 }
