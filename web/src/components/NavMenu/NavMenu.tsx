@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 
-import { es } from '../i18n/es'
-import { useAuth } from '../contexts/AuthContext'
-import { NAV, canAccess, isNavGroup } from '../lib/access'
-import type { NavGroup, NavNode } from '../lib/access'
+import { es } from '../../i18n/es'
+import { useAuth } from '../../contexts/AuthContext'
+import { NAV, canAccess, isNavGroup } from '../../lib/access'
+import type { NavGroup, NavNode } from '../../lib/access'
 
 const activeClass = 'font-semibold text-argentina-celesteDark dark:text-argentina-celeste'
 

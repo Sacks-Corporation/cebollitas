@@ -1,6 +1,6 @@
-import { es } from '../i18n/es'
-import { useRankings } from '../hooks/useRankings'
-import { PageSpinner } from '../components/Spinner'
+import { es } from '../../i18n/es'
+import { useRankings } from '../../hooks/useRankings'
+import { PageSpinner } from '../../components/Spinner'
 
 const medals = ['🥇', '🥈', '🥉']
 

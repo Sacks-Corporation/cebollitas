@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 
-import { es } from '../i18n/es'
-import { APP_VERSION } from '../lib/version'
-import { useAuth } from '../contexts/AuthContext'
-import { DesktopNav, MobileNav } from './NavMenu'
-import { Footer } from './Footer'
-import { ThemeToggle } from './ThemeToggle'
-import { TopProgressBar } from './TopProgressBar'
+import { es } from '../../i18n/es'
+import { APP_VERSION } from '../../lib/version'
+import { useAuth } from '../../contexts/AuthContext'
+import { DesktopNav, MobileNav } from '../NavMenu'
+import { Footer } from '../Footer'
+import { ThemeToggle } from '../ThemeToggle'
+import { TopProgressBar } from '../TopProgressBar'
 
 export function Layout() {
   const { logout } = useAuth()
