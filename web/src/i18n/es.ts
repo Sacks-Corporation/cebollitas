@@ -203,7 +203,6 @@ export const es = {
   footerRights: 'Todos los derechos reservados',
   footerContact: 'Contacto',
   footerRepo: 'Repositorio',
-  footerContract: 'Contrato',
   months: [
     'Enero',
     'Febrero',

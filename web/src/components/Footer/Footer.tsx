@@ -1,4 +1,4 @@
-import { FileText, Mail } from 'lucide-react'
+import { Mail } from 'lucide-react'
 
 function GithubIcon({ size = 14 }: { size?: number }) {
   return (
@@ -27,8 +27,6 @@ export type FooterProps = {
   contactLabel?: string
   githubUrl?: string
   githubLabel?: string
-  contractUrl?: string
-  contractLabel?: string
 }
 
 export function Footer({
@@ -41,8 +39,6 @@ export function Footer({
   contactLabel,
   githubUrl,
   githubLabel,
-  contractUrl,
-  contractLabel,
 }: FooterProps) {
   const copyright = `© ${year} ${companyName} · ${rightsText}`
 
@@ -60,7 +56,7 @@ export function Footer({
           <span>{copyright}</span>
           {version ? <span className="ml-1.5 opacity-70">v{version}</span> : null}
         </p>
-        {(contactEmail || githubUrl || contractUrl) && (
+        {(contactEmail || githubUrl) && (
           <div className="flex flex-wrap items-center gap-1">
             {contactEmail ? (
               <a href={`mailto:${contactEmail}`} className={linkClass}>
@@ -72,12 +68,6 @@ export function Footer({
               <a href={githubUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
                 <GithubIcon size={14} />
                 <span>{githubLabel ?? 'GitHub'}</span>
-              </a>
-            ) : null}
-            {contractUrl ? (
-              <a href={contractUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                <FileText size={14} aria-hidden="true" />
-                <span>{contractLabel ?? 'Contract'}</span>
               </a>
             ) : null}
           </div>

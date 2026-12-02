@@ -1,3 +1,2 @@
-import pkg from '../../package.json'
-
-export const APP_VERSION = pkg.version
+// App version shown in the footer. Bump it on every release.
+export const APP_VERSION = '2.0.2'

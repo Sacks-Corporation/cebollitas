@@ -87,10 +87,8 @@ export function Layout({ children, menuOpen, version, onToggleMenu, onCloseMenu,
         version={version}
         contactEmail="sacks.corp.1@gmail.com"
         contactLabel={es.footerContact}
-        githubUrl="https://github.com/Sacks-Lucas/cebollitas"
+        githubUrl="https://github.com/Sacks-Corporation/cebollitas"
         githubLabel={es.footerRepo}
-        contractUrl="/contrato-cebollitas.pdf"
-        contractLabel={es.footerContract}
       />
     </div>
   )
