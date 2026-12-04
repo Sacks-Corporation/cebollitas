@@ -2,12 +2,13 @@ import { Controller, Get, HttpCode, Post, Put, UploadedFiles } from '@nestjs/com
 import { CurrentUser, CurrentUserData } from '../../common/auth/current-user';
 import { Authenticated } from '../../common/auth/guards';
 import { httpError } from '../../common/http-errors';
-import { isoMonth, pyUtcNowIso } from '../../common/py-compat';
+import { isoMonth, pyRound, pyUtcNowIso } from '../../common/py-compat';
 import { AcceptUploads, requireUploadedFile } from '../../common/upload';
 import { pyInt, pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams } from '../../common/validation/request-validation';
 import { ImageService } from '../../core/image.service';
 import { RolesService } from '../../core/roles.service';
+import { VoteService } from '../../core/vote.service';
 import { DataStoreService } from '../../persistence/data-store.service';
 import { EventCreate, EventInput, EventUpdate, MIN_ATTENDEES_MSG, MIN_EVENT_ATTENDEES, serializeEvent } from '../events/events.schemas';
 import { MonthlyEventsService } from './monthly-events.service';
@@ -22,20 +23,24 @@ export class MonthlyEventsController {
     private readonly monthly: MonthlyEventsService,
     private readonly images: ImageService,
     private readonly roles: RolesService,
+    private readonly votes: VoteService,
   ) {}
 
   @Get()
   async listMonthlyEvents() {
     const assignments = await this.store.monthlyAssignmentsRepo.read();
     const events = await this.store.eventsRepo.read();
+    const averages = await this.votes.getVoteAveragesByEvent();
     const cards = [];
     for (let month = 1; month <= 12; month++) {
       const event = events.find((item) => item.eventType === 'monthly_event' && isoMonth(item.date) === month);
+      const average = event ? averages[event.id] : undefined;
       const key = String(month);
       cards.push({
         month,
         organizerName: key in assignments ? assignments[key] : 'Sin asignar',
         event: event ? serializeEvent(event) : null,
+        generalAverage: average === undefined ? null : pyRound(average, 1),
       });
     }
     return cards;

@@ -83,7 +83,7 @@ export class VoteService {
   async getEventGeneralAverage(eventId: string): Promise<number | null> {
     const scores = await this.decryptEventScores(eventId);
     if (!scores.length) return null;
-    return pyRound(sum(scores) / scores.length);
+    return pyRound(sum(scores) / scores.length, 1);
   }
 
   async decryptEventScores(eventId: string): Promise<number[]> {
