@@ -1,19 +1,10 @@
 import { useRankings } from '../../hooks/useRankings'
+import { initialsOf } from '../../lib/avatars'
 import { RankingsPage } from './RankingsPage'
 import type { PodiumEntry, RankingListEntry } from './RankingsPage'
 
 const PLACES = ['gold', 'silver', 'bronze'] as const
 const AVATAR_COUNT = 6
-
-// First letter of the first two words, uppercased.
-function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join('')
-}
 
 const clampPercent = (value: number) => Math.min(100, Math.max(0, value))
 

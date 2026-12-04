@@ -1,4 +1,5 @@
 import { es } from '../../i18n/es'
+import { AVATAR_STYLES } from '../../lib/avatars'
 import { PageSpinner } from '../../components/Spinner'
 
 export type PodiumEntry = {
@@ -36,15 +37,6 @@ const MEDAL_STYLES = {
   silver: { card: 'podium-silver', bar: 'podium-bar-silver', ink: 'text-[#3E5677]' },
   bronze: { card: 'podium-bronze', bar: 'podium-bar-bronze', ink: 'text-[#9A4A22]' },
 } as const
-
-const AVATAR_STYLES: Record<number, string> = {
-  1: 'bg-avatar-1-bg text-avatar-1-ink',
-  2: 'bg-avatar-2-bg text-avatar-2-ink',
-  3: 'bg-avatar-3-bg text-avatar-3-ink',
-  4: 'bg-avatar-4-bg text-avatar-4-ink',
-  5: 'bg-avatar-5-bg text-avatar-5-ink',
-  6: 'bg-avatar-6-bg text-avatar-6-ink',
-}
 
 const STAGGER_MS = 55
 

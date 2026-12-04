@@ -88,7 +88,20 @@ body {
   .animate-fade-up-lg,
   .animate-grow-x,
   .animate-grow-x-lg,
-  .animate-dropdown-pop {
+  .animate-dropdown-pop,
+  .animate-fade-in-sm,
+  .animate-fade-in-md,
+  .animate-fade-out-md,
+  .animate-fade-up-sm,
+  .animate-fade-up-md,
+  .animate-modal-card-in,
+  .animate-modal-detail-in,
+  .animate-modal-card-out,
+  .animate-cal-next,
+  .animate-cal-prev,
+  .animate-shake-a,
+  .animate-shake-b,
+  .animate-toast-in {
     animation: none;
   }
 }

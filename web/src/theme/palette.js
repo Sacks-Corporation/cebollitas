@@ -16,6 +16,9 @@ export const palette = {
   borderSoft: '#E6EDF5',
   hover: '#F5F8FC',
   chip: '#F0F4F9',
+  field: '#D6E0EB',
+  pill: '#E1E9F3',
+  borderHover: '#A9C8E8',
 
   // Text
   text: '#22324A',
@@ -57,7 +60,7 @@ export const palette = {
   // States
   success: { DEFAULT: '#2E7552', bg: '#D9F2E4' },
   warning: { DEFAULT: '#8A5A00', bg: '#FFEFCF' },
-  error: { DEFAULT: '#C2566B', bg: '#FBDDE8' },
+  error: { DEFAULT: '#C2566B', bg: '#FBDDE8', border: '#E58A9B' },
 
   // Podium
   podium: {
@@ -75,6 +78,9 @@ export function paletteCssVariables(p = palette) {
     '--surface-muted': p.surfaceMuted,
     '--border': p.border,
     '--border-strong': p.borderStrong,
+    '--field-border': p.field,
+    '--pill-border': p.pill,
+    '--border-hover': p.borderHover,
     '--text': p.text,
     '--text-secondary': p.textSecondary,
     '--text-muted': p.textMuted,
@@ -91,6 +97,7 @@ export function paletteCssVariables(p = palette) {
   for (const state of ['success', 'warning', 'error']) {
     vars[`--${state}`] = p[state].DEFAULT
     vars[`--${state}-bg`] = p[state].bg
+    if (p[state].border) vars[`--${state}-border`] = p[state].border
   }
   for (const [medal, colors] of Object.entries(p.podium)) {
     vars[`--${medal}`] = colors.DEFAULT

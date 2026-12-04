@@ -30,6 +30,9 @@ export default {
           'border-soft': palette.borderSoft,
           hover: palette.hover,
           chip: palette.chip,
+          field: palette.field,
+          pill: palette.pill,
+          'border-hover': palette.borderHover,
         },
         ink: {
           DEFAULT: palette.text,
@@ -52,8 +55,8 @@ export default {
       },
       keyframes: {
         'toast-in': {
-          from: { opacity: '0', transform: 'translateX(1rem)' },
-          to: { opacity: '1', transform: 'translateX(0)' },
+          from: { opacity: '0', transform: 'translateY(16px) scale(.95)' },
+          to: { opacity: '1', transform: 'none' },
         },
         'progress-slide': {
           '0%': { transform: 'translateX(-100%)' },
@@ -83,9 +86,36 @@ export default {
           from: { opacity: '0', transform: 'translateY(16px) scale(.96)' },
           to: { opacity: '1', transform: 'none' },
         },
+        'modal-out': {
+          from: { opacity: '1', transform: 'none' },
+          to: { opacity: '0', transform: 'translateY(10px) scale(.97)' },
+        },
+        'fade-out': {
+          from: { opacity: '1' },
+          to: { opacity: '0' },
+        },
+        'cal-next': {
+          from: { opacity: '0', transform: 'translateX(14px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'cal-prev': {
+          from: { opacity: '0', transform: 'translateX(-14px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        // Two identical keyframes: alternating them replays the shake without remounting the input.
+        'shake-a': {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '25%': { transform: 'translateX(-4px)' },
+          '75%': { transform: 'translateX(4px)' },
+        },
+        'shake-b': {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '25%': { transform: 'translateX(-4px)' },
+          '75%': { transform: 'translateX(4px)' },
+        },
       },
       animation: {
-        'toast-in': 'toast-in 0.2s ease-out',
+        'toast-in': 'toast-in .35s cubic-bezier(.3,1.3,.5,1) both',
         'progress-slide': 'progress-slide 1.1s ease-in-out infinite',
         'progress-fade-in': 'fade-in 100ms linear 150ms both',
         'fade-in': 'fade-in .4s both',
@@ -96,6 +126,18 @@ export default {
         'grow-x-lg': 'grow-x 1s cubic-bezier(.2,.8,.2,1) both',
         'dropdown-pop': 'dropdown-pop .22s cubic-bezier(.2,.8,.2,1) both',
         'modal-in': 'modal-in .6s cubic-bezier(.2,.8,.2,1) both',
+        'fade-in-sm': 'fade-in .2s ease both',
+        'fade-in-md': 'fade-in .25s ease both',
+        'fade-out-md': 'fade-out .22s ease both',
+        'fade-up-sm': 'fade-up .3s cubic-bezier(.2,.8,.2,1) both',
+        'fade-up-md': 'fade-up .4s cubic-bezier(.2,.8,.2,1) both',
+        'modal-card-in': 'modal-in .45s cubic-bezier(.2,.9,.3,1.1) both',
+        'modal-detail-in': 'modal-in .4s cubic-bezier(.2,.8,.2,1) both',
+        'modal-card-out': 'modal-out .22s cubic-bezier(.2,.8,.2,1) both',
+        'cal-next': 'cal-next .25s cubic-bezier(.2,.8,.2,1) both',
+        'cal-prev': 'cal-prev .25s cubic-bezier(.2,.8,.2,1) both',
+        'shake-a': 'shake-a .35s ease',
+        'shake-b': 'shake-b .35s ease',
       },
     },
   },

@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { CheckCircle2, Info, X, XCircle } from 'lucide-react'
+import { Check, CircleAlert, Info, X } from 'lucide-react'
+
+import { es } from '../i18n/es'
 
 type ToastType = 'success' | 'error' | 'info'
 type Toast = { id: number; message: string; type: ToastType }
@@ -29,7 +31,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
       {createPortal(
-        <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex flex-col gap-2">
+        <div className="pointer-events-none fixed bottom-4 right-4 z-[120] flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 sm:bottom-5 sm:right-5">
           {toasts.map((toast) => (
             <ToastItem key={toast.id} toast={toast} onDismiss={() => dismiss(toast.id)} />
           ))}
@@ -46,28 +48,30 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
     return () => clearTimeout(timer)
   }, [onDismiss])
 
-  const Icon = toast.type === 'success' ? CheckCircle2 : toast.type === 'info' ? Info : XCircle
-  const accent =
+  const Icon = toast.type === 'success' ? Check : toast.type === 'info' ? Info : CircleAlert
+  const tone =
     toast.type === 'success'
-      ? 'border-green-500/40 bg-green-600 text-white'
+      ? 'bg-success-bg text-[#245E43]'
       : toast.type === 'info'
-        ? 'border-argentina-celeste/40 bg-argentina-celesteDark text-white'
-        : 'border-red-500/40 bg-red-600 text-white'
+        ? 'bg-event-monthly-bg text-[#4A3290]'
+        : 'bg-error-bg text-avatar-5-ink'
 
   return (
     <div
-      role="status"
-      className={`pointer-events-auto flex items-center gap-3 rounded-md border px-4 py-2.5 shadow-lg animate-toast-in ${accent}`}
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      className={`pointer-events-auto flex animate-toast-in items-center gap-2.5 rounded-[28px] py-3 pl-3 pr-3.5 text-sm font-semibold shadow-[0_16px_40px_rgba(60,90,130,.18)] ${tone}`}
     >
-      <Icon size={18} className="shrink-0" />
-      <span className="text-sm font-medium">{toast.message}</span>
+      <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/70">
+        <Icon size={15} strokeWidth={2.6} />
+      </span>
+      <span>{toast.message}</span>
       <button
         type="button"
-        aria-label="Cerrar"
+        aria-label={es.close}
         onClick={onDismiss}
-        className="ml-1 rounded p-0.5 transition hover:bg-white/20"
+        className="grid h-7 w-7 shrink-0 place-items-center rounded-full transition hover:bg-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400"
       >
-        <X size={14} />
+        <X size={14} aria-hidden="true" />
       </button>
     </div>
   )
