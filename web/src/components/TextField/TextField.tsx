@@ -1,3 +1,4 @@
+import type { HTMLAttributes, HTMLInputTypeAttribute } from 'react'
 import type { UseFormRegisterReturn } from 'react-hook-form'
 import clsx from 'clsx'
 
@@ -9,6 +10,10 @@ export type TextFieldProps = {
   multiline: boolean
   counter?: string
   shakeKey: number
+  type?: HTMLInputTypeAttribute
+  inputMode?: HTMLAttributes<HTMLInputElement>['inputMode']
+  min?: number
+  step?: number | string
 }
 
 const CONTROL =
@@ -26,7 +31,7 @@ const LABEL =
  * focused or has a value (`placeholder-shown` with a single-space placeholder),
  * so it works with uncontrolled react-hook-form inputs and edit-mode defaults.
  */
-export function TextField({ id, label, field, error, multiline, counter, shakeKey }: TextFieldProps) {
+export function TextField({ id, label, field, error, multiline, counter, shakeKey, type, inputMode, min, step }: TextFieldProps) {
   const errorId = `${id}-error`
   const shake = error ? (shakeKey % 2 === 0 ? 'animate-shake-a' : 'animate-shake-b') : ''
 
@@ -58,6 +63,10 @@ export function TextField({ id, label, field, error, multiline, counter, shakeKe
         ) : (
           <input
             {...controlProps}
+            type={type}
+            inputMode={inputMode}
+            min={min}
+            step={step}
             className={clsx(CONTROL, error ? CONTROL_ERROR : CONTROL_OK, 'h-14 px-4')}
           />
         )}

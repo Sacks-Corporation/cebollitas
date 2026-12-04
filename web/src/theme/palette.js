@@ -43,7 +43,22 @@ export const palette = {
   event: {
     regular: { bg: '#DCEBFA', ink: '#2F5F8F' },
     extended: { bg: '#FFEFCF', ink: '#8A5A00' },
-    monthly: { bg: '#E8E0FA', ink: '#5B3FA0', card: '#F8F5FE', border: '#E7DEFA' },
+    monthly: {
+      bg: '#E8E0FA',
+      ink: '#5B3FA0',
+      card: '#F8F5FE',
+      border: '#E7DEFA',
+      // Violet controls of the monthly-event screens (rank button, score pills, panels).
+      btn: '#D9CCF5',
+      'btn-hover': '#CDBDF0',
+      'btn-ink': '#3F2A7A',
+      soft: '#EFE8FC',
+      deep: '#4A3290',
+      line: '#C9B6F0',
+      accent: '#A88BDE',
+      panel: '#FBF9FF',
+      tint: '#F3EEFC',
+    },
     trip: { bg: '#D9F2E4', ink: '#2E7552', card: '#F4FBF7', border: '#D5EFE0' },
   },
 

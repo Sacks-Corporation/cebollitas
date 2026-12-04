@@ -77,6 +77,33 @@ body {
     background: linear-gradient(90deg, #f1b793, #e59c74);
   }
 
+  /* Filled part of the monthly-event score sliders (celeste to violet). */
+  .score-fill {
+    background: linear-gradient(90deg, #bcd7f2, #c9b6f0);
+  }
+
+  /*
+   * Invisible native range laid over the drawn slider. The 24px thumb must match
+   * the drawn thumb so the native thumb center maps to the same percentage.
+   */
+  .score-range {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .score-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+  }
+  .score-range::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border: 0;
+  }
+
   /* Attendance bar of the ranking list rows. */
   .rank-bar {
     background: linear-gradient(90deg, #bcd7f2, #cdbff0);

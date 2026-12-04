@@ -120,6 +120,8 @@ export type MonthlyEventCard = {
   month: number
   organizerName: string
   event: Event | null
+  /** Average of the event's votes (one decimal); absent until the API ships it. */
+  generalAverage?: number | null
 }
 
 export type UserRef = {

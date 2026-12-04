@@ -57,7 +57,8 @@ export function useUpdateMonthlyEvent() {
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: qk.monthlyEvents.all })
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
-      void queryClient.invalidateQueries({ queryKey: qk.events.detail(variables.eventId) })
+      // 'all': the detail is not mounted while editing and refetchOnMount is off.
+      void queryClient.invalidateQueries({ queryKey: qk.events.detail(variables.eventId), refetchType: 'all' })
       void queryClient.invalidateQueries({ queryKey: qk.rankings })
     },
   })

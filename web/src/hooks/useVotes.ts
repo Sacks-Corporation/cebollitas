@@ -45,7 +45,10 @@ export function useCastVote() {
     mutationFn: (payload: CastVotePayload) => api.post('/api/votes', payload).then((res) => res.data),
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: qk.votes.hasVoted(variables.eventId) })
-      void queryClient.invalidateQueries({ queryKey: qk.votes.myVote(variables.eventId) })
+      // 'all': the detail modal is closed while voting, and refetchOnMount is off, so a plain
+      // invalidation would leave it showing the old data when it is reopened.
+      void queryClient.invalidateQueries({ queryKey: qk.votes.myVote(variables.eventId), refetchType: 'all' })
+      void queryClient.invalidateQueries({ queryKey: qk.events.detail(variables.eventId), refetchType: 'all' })
       void queryClient.invalidateQueries({ queryKey: qk.monthlyEvents.all })
       void queryClient.invalidateQueries({ queryKey: qk.rankings })
     },

@@ -10,6 +10,7 @@ import { buildMemberMap } from '../../lib/avatars'
 import type { Event, EventType } from '../../types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { MonthlyEventDetailModal } from '../../components/MonthlyEventDetailModal'
+import { MonthlyVoteModal } from '../../components/MonthlyVoteModal'
 import { EventsPage, type EventRow, type FilterView } from './EventsPage'
 import type { EventListItem } from './EventCard'
 import { EventDetailModal } from './EventDetailModal'
@@ -41,6 +42,7 @@ export function EventsPageContainer() {
   const [editing, setEditing] = useState<Event | undefined>()
   const [detailsEvent, setDetailsEvent] = useState<Event | null>(null)
   const [monthlyEvent, setMonthlyEvent] = useState<Event | null>(null)
+  const [votingEvent, setVotingEvent] = useState<Event | null>(null)
   const [deletingEvent, setDeletingEvent] = useState<Event | null>(null)
   const [month, setMonth] = useState('')
   const [eventType, setEventType] = useState('')
@@ -149,8 +151,19 @@ export function EventsPageContainer() {
       ) : null}
 
       {monthlyEvent ? (
-        <MonthlyEventDetailModal eventId={monthlyEvent.id} onClose={() => setMonthlyEvent(null)} />
+        <MonthlyEventDetailModal
+          event={monthlyEvent}
+          users={users}
+          onClose={() => setMonthlyEvent(null)}
+          onVote={(event) => {
+            // One handler, one render: the detail unmounts as the vote modal mounts.
+            setMonthlyEvent(null)
+            setVotingEvent(event)
+          }}
+        />
       ) : null}
+
+      {votingEvent ? <MonthlyVoteModal event={votingEvent} onClose={() => setVotingEvent(null)} /> : null}
 
       {deletingEvent ? (
         <ConfirmDialog
