@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 
-export type AvatarSize = 26 | 28 | 30
+export type AvatarSize = 26 | 28 | 30 | 32 | 38
 
 export type AvatarProps = {
   initials: string
@@ -12,17 +12,19 @@ export type AvatarProps = {
 }
 
 const SIZES: Record<AvatarSize, string> = {
-  26: 'h-[26px] w-[26px] text-[10.5px]',
-  28: 'h-7 w-7 text-[11px]',
-  30: 'h-[30px] w-[30px] text-[11px]',
+  26: 'h-[26px] w-[26px] rounded-full text-[10.5px]',
+  28: 'h-7 w-7 rounded-full text-[11px]',
+  30: 'h-[30px] w-[30px] rounded-full text-[11px]',
+  32: 'h-8 w-8 rounded-[12px] text-[11.5px]',
+  38: 'h-[38px] w-[38px] rounded-[14px] text-[13px]',
 }
 
-/** Round avatar with initials. Decorative: the name is always rendered next to it. */
+/** Avatar with initials. Decorative: the name is always rendered next to it. */
 export function Avatar({ initials, toneClass, size, className, children }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
-      className={clsx('grid shrink-0 place-items-center rounded-full font-bold', SIZES[size], toneClass, className)}
+      className={clsx('grid shrink-0 place-items-center font-bold', SIZES[size], toneClass, className)}
     >
       {children ?? initials}
     </span>
