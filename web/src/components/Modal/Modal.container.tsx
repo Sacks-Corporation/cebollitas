@@ -1,5 +1,6 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 
+import { useDialogBehavior } from '../../hooks/useDialogBehavior'
 import { Modal } from './Modal'
 
 export type ModalContainerProps = {
@@ -19,9 +20,6 @@ export type ModalContainerProps = {
   entranceClass?: string
 }
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
 export function ModalContainer({
   children,
   labelledBy,
@@ -33,73 +31,8 @@ export function ModalContainer({
   maxWidthClass = 'max-w-[600px]',
   entranceClass = 'animate-modal-card-in',
 }: ModalContainerProps) {
-  const panelRef = useRef<HTMLDivElement>(null)
   const pressStartedOnBackdrop = useRef(false)
-  const closeRef = useRef({ onRequestClose, closeDisabled })
-
-  useEffect(() => {
-    closeRef.current = { onRequestClose, closeDisabled }
-  }, [onRequestClose, closeDisabled])
-
-  // Focus in on open, restore on close.
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null
-    const panel = panelRef.current
-    const preferred = panel?.querySelector<HTMLElement>('[data-autofocus]')
-    ;(preferred ?? panel)?.focus({ preventScroll: true })
-    return () => {
-      if (previous && document.contains(previous)) {
-        previous.focus({ preventScroll: true })
-      }
-    }
-  }, [])
-
-  // Lock the page scroll without shifting the layout.
-  useEffect(() => {
-    const { overflow, paddingRight } = document.body.style
-    const scrollbar = window.innerWidth - document.documentElement.clientWidth
-    document.body.style.overflow = 'hidden'
-    if (scrollbar > 0) {
-      document.body.style.paddingRight = `${scrollbar}px`
-    }
-    return () => {
-      document.body.style.overflow = overflow
-      document.body.style.paddingRight = paddingRight
-    }
-  }, [])
-
-  useEffect(() => {
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && !closeRef.current.closeDisabled) {
-        closeRef.current.onRequestClose()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [])
-
-  const onPanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Tab' || !panelRef.current) {
-      return
-    }
-    const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-      (el) => el.offsetParent !== null,
-    )
-    if (items.length === 0) {
-      event.preventDefault()
-      return
-    }
-    const first = items[0]
-    const last = items[items.length - 1]
-    const active = document.activeElement
-    if (event.shiftKey && (active === first || active === panelRef.current)) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault()
-      first.focus()
-    }
-  }
+  const { panelRef, onPanelKeyDown } = useDialogBehavior({ onRequestClose, closeDisabled })
 
   return (
     <Modal

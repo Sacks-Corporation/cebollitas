@@ -130,6 +130,8 @@ export default {
         'fade-in-md': 'fade-in .25s ease both',
         'fade-out-md': 'fade-out .22s ease both',
         'fade-up-sm': 'fade-up .3s cubic-bezier(.2,.8,.2,1) both',
+        'fade-up-xl': 'fade-up .55s cubic-bezier(.2,.8,.2,1) both',
+        'lightbox-in': 'modal-in .35s cubic-bezier(.2,.8,.2,1) both',
         'fade-up-md': 'fade-up .4s cubic-bezier(.2,.8,.2,1) both',
         'modal-card-in': 'modal-in .45s cubic-bezier(.2,.9,.3,1.1) both',
         'modal-detail-in': 'modal-in .4s cubic-bezier(.2,.8,.2,1) both',

@@ -104,6 +104,11 @@ body {
     border: 0;
   }
 
+  /* Trip photo placeholder (list card and detail). */
+  .trip-placeholder {
+    background: linear-gradient(150deg, #e2f4ea, #dcebfa);
+  }
+
   /* Attendance bar of the ranking list rows. */
   .rank-bar {
     background: linear-gradient(90deg, #bcd7f2, #cdbff0);
@@ -121,6 +126,8 @@ body {
   .animate-fade-out-md,
   .animate-fade-up-sm,
   .animate-fade-up-md,
+  .animate-fade-up-xl,
+  .animate-lightbox-in,
   .animate-modal-card-in,
   .animate-modal-detail-in,
   .animate-modal-card-out,
