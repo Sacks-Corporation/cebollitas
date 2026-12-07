@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 
 import { useDismiss } from '../../hooks/useDismiss'
 import { useListbox } from '../../hooks/useListbox'
-import { buildMemberMap } from '../../lib/avatars'
+import { buildMemberMap, memberFor, type AvatarMember } from '../../lib/avatars'
 import type { User } from '../../types'
 import { UserSelect, type UserSelectOption } from './UserSelect'
 
@@ -14,9 +14,11 @@ export type UserSelectContainerProps = {
   onChange: (userId: string) => void
   /** Text of the "no user" option. */
   noneLabel: string
+  /** Avatar data to reuse (e.g. the one the page already shows); built from `users` when absent. */
+  members?: Map<string, AvatarMember>
 }
 
-export function UserSelectContainer({ label, users, value, onChange, noneLabel }: UserSelectContainerProps) {
+export function UserSelectContainer({ label, users, value, onChange, noneLabel, members: providedMembers }: UserSelectContainerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -32,15 +34,15 @@ export function UserSelectContainer({ label, users, value, onChange, noneLabel }
   })
 
   const options: UserSelectOption[] = useMemo(() => {
-    const members = buildMemberMap(users)
+    const members = providedMembers ?? buildMemberMap(users)
     return [
       { value: '', label: noneLabel, initials: '–', toneClass: 'bg-app-surface-muted text-ink-disabled' },
       ...users.map((user) => {
-        const member = members.get(user.id)!
+        const member = memberFor(members, user.id, user.name)
         return { value: user.id, label: user.name, initials: member.initials, toneClass: member.toneClass }
       }),
     ]
-  }, [users, noneLabel])
+  }, [users, noneLabel, providedMembers])
 
   const selected = options.find((option) => option.value === value) ?? options[0]
 
