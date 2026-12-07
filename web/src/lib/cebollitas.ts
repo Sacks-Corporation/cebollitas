@@ -1,4 +1,5 @@
-import type { Cancha } from '../types'
+import { es } from '../i18n/es'
+import type { Cancha, CebollitasWinner } from '../types'
 
 // Mirror of the backend CANCHA_FORMATIONS. The numbers are the outfield lines;
 // the goalkeeper is always 1 at the back, so 1 + sum(parts) === cancha.
@@ -47,4 +48,37 @@ export function isFigura(playerName: string, figura: string | null): boolean {
   if (!figura) return false
   const name = playerName.trim().toLowerCase()
   return name.length > 0 && figura.trim().toLowerCase().startsWith(name)
+}
+
+// Full class names so Tailwind can see them statically.
+export const CEBOLLITAS_WINNER_STYLES: Record<CebollitasWinner, { label: string; chip: string; activeInk: string }> = {
+  team1: { label: es.wonTeam1, chip: 'bg-success-bg text-[#245E43]', activeInk: 'text-[#245E43]' },
+  draw: { label: es.resultDraw, chip: 'bg-warning-bg text-[#7A4F00]', activeInk: 'text-[#7A4F00]' },
+  team2: { label: es.wonTeam2, chip: 'bg-success-bg text-[#245E43]', activeInk: 'text-[#245E43]' },
+}
+
+/** Display order of the winner control: Equipo 1, Empate, Equipo 2. */
+export const CEBOLLITAS_WINNERS: CebollitasWinner[] = ['team1', 'draw', 'team2']
+
+export type PitchSpot = { index: number; left: number; top: number }
+
+/**
+ * Spots (in % of the pitch) for a team on the horizontal pitch. Team 1 defends the left goal and
+ * team 2 is mirrored on the right. `index` is the flat player index (goalkeeper first).
+ */
+export function pitchSpots(formation: string, side: 'left' | 'right'): PitchSpot[] {
+  const lines = formation.split('-').map((n) => Number(n))
+  const spots: PitchSpot[] = [{ index: 0, left: side === 'left' ? 5 : 95, top: 50 }]
+  let index = 1
+  lines.forEach((count, li) => {
+    const x = lines.length === 1 ? 27 : 17 + li * (27 / (lines.length - 1))
+    for (let j = 0; j < count; j++) {
+      spots.push({ index: index++, left: side === 'left' ? x : 100 - x, top: ((j + 1) / (count + 1)) * 100 })
+    }
+  })
+  return spots
+}
+
+export function playerInitials(name: string): string {
+  return name.trim().slice(0, 2).toUpperCase()
 }

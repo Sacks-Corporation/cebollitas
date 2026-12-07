@@ -70,6 +70,10 @@ export default {
           from: { opacity: '0', transform: 'translateY(-6px) scale(.97)' },
           to: { opacity: '1', transform: 'none' },
         },
+        'chip-pop': {
+          from: { opacity: '0', transform: 'scale(.4)' },
+          to: { opacity: '1', transform: 'none' },
+        },
         'fade-up': {
           from: { opacity: '0', translate: '0 14px' },
           to: { opacity: '1', translate: '0 0' },
@@ -131,6 +135,7 @@ export default {
         'fade-out-md': 'fade-out .22s ease both',
         'fade-up-sm': 'fade-up .3s cubic-bezier(.2,.8,.2,1) both',
         'fade-up-xl': 'fade-up .55s cubic-bezier(.2,.8,.2,1) both',
+        'chip-pop': 'chip-pop .4s cubic-bezier(.3,1.4,.5,1) both',
         'fade-up-row': 'fade-up .45s cubic-bezier(.2,.8,.2,1) both',
         'lightbox-in': 'modal-in .35s cubic-bezier(.2,.8,.2,1) both',
         'fade-up-md': 'fade-up .4s cubic-bezier(.2,.8,.2,1) both',

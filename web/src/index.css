@@ -29,6 +29,14 @@ body {
 }
 
 @layer components {
+  /* Mowed-grass stripes of the Cebollitas pitch (horizontal in the detail, vertical in the editor). */
+  .pitch-stripes-h {
+    background: repeating-linear-gradient(90deg, #cfebd9 0 10%, #c5e5d0 10% 20%);
+  }
+  .pitch-stripes-v {
+    background: repeating-linear-gradient(180deg, #cfebd9 0 10%, #c5e5d0 10% 20%);
+  }
+
   /* Soft multi-color backdrop used by the login screen. */
   .login-backdrop {
     background-color: var(--bg);
@@ -128,6 +136,7 @@ body {
   .animate-fade-up-md,
   .animate-fade-up-xl,
   .animate-fade-up-row,
+  .animate-chip-pop,
   .animate-lightbox-in,
   .animate-modal-card-in,
   .animate-modal-detail-in,
