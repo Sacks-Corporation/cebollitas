@@ -51,17 +51,17 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   const Icon = toast.type === 'success' ? Check : toast.type === 'info' ? Info : CircleAlert
   const tone =
     toast.type === 'success'
-      ? 'bg-success-bg text-[#245E43]'
+      ? 'bg-success-bg text-success-ink'
       : toast.type === 'info'
-        ? 'bg-event-monthly-bg text-[#4A3290]'
+        ? 'bg-event-monthly-bg text-event-monthly-deep'
         : 'bg-error-bg text-avatar-5-ink'
 
   return (
     <div
       role={toast.type === 'error' ? 'alert' : 'status'}
-      className={`pointer-events-auto flex animate-toast-in items-center gap-2.5 rounded-[28px] py-3 pl-3 pr-3.5 text-sm font-semibold shadow-[0_16px_40px_rgba(60,90,130,.18)] ${tone}`}
+      className={`pointer-events-auto flex animate-toast-in items-center gap-2.5 rounded-[28px] py-3 pl-3 pr-3.5 text-sm font-semibold shadow-pop-lg ${tone}`}
     >
-      <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/70">
+      <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-app-surface/70">
         <Icon size={15} strokeWidth={2.6} />
       </span>
       <span>{toast.message}</span>
@@ -69,7 +69,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
         type="button"
         aria-label={es.close}
         onClick={onDismiss}
-        className="grid h-7 w-7 shrink-0 place-items-center rounded-full transition hover:bg-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400"
+        className="grid h-7 w-7 shrink-0 place-items-center rounded-full transition hover:bg-app-surface/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400"
       >
         <X size={14} aria-hidden="true" />
       </button>

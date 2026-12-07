@@ -64,7 +64,7 @@ export type DatePickerProps = {
 const FOCUS =
   'outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-400'
 
-const ARROW = `grid h-10 w-10 place-items-center rounded-full text-ink-secondary transition-colors duration-200 hover:bg-[#F0F5FB] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent ${FOCUS}`
+const ARROW = `grid h-10 w-10 place-items-center rounded-full text-ink-secondary transition-colors duration-200 hover:bg-app-hover disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent ${FOCUS}`
 
 const TEXT_BUTTON = `h-10 rounded-full px-3 text-sm font-semibold text-primary-500 transition-colors duration-200 hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${FOCUS}`
 
@@ -123,7 +123,7 @@ export function DatePicker({
           aria-describedby={error ? errorId : undefined}
           onClick={onToggle}
           className={clsx(
-            'flex h-14 w-full items-center justify-between rounded-2xl border-[1.5px] bg-white pl-4 pr-3.5 text-left text-[15px] outline-none transition-[border-color,box-shadow] duration-200',
+            'flex h-14 w-full items-center justify-between rounded-2xl border-[1.5px] bg-app-surface pl-4 pr-3.5 text-left text-[15px] outline-none transition-[border-color,box-shadow] duration-200',
             error
               ? 'border-error-border focus-visible:shadow-[0_0_0_4px_rgba(229,138,155,.18)]'
               : isOpen
@@ -132,7 +132,7 @@ export function DatePicker({
             isOpen && error && 'shadow-[0_0_0_4px_rgba(229,138,155,.18)]',
           )}
         >
-          <span id={`${labelId}-value`} className={displayValue ? 'text-ink' : 'text-[#9AA6B6]'}>
+          <span id={`${labelId}-value`} className={displayValue ? 'text-ink' : 'text-ink-disabled'}>
             {displayValue || placeholder}
           </span>
           <Calendar
@@ -144,7 +144,7 @@ export function DatePicker({
         <span
           id={labelId}
           className={clsx(
-            'pointer-events-none absolute -top-[9px] left-3 bg-white px-1.5 text-xs font-semibold',
+            'pointer-events-none absolute -top-[9px] left-3 bg-app-surface px-1.5 text-xs font-semibold',
             error ? 'text-error' : isOpen ? 'text-primary-500' : 'text-ink-disabled',
           )}
         >
@@ -158,7 +158,7 @@ export function DatePicker({
             role="dialog"
             aria-label={es.datePickerLabel}
             onKeyDown={onPanelKeyDown}
-            className="absolute left-0 top-[calc(100%+6px)] z-[5] w-[304px] scroll-mb-5 max-w-[calc(100vw-4.5rem)] animate-dropdown-pop overflow-hidden rounded-[20px] border border-app-border-soft bg-white p-2 text-ink shadow-[0_18px_40px_rgba(60,90,130,.18)]"
+            className="absolute left-0 top-[calc(100%+6px)] z-[5] w-[304px] scroll-mb-5 max-w-[calc(100vw-4.5rem)] animate-dropdown-pop overflow-hidden rounded-[20px] border border-app-border-soft bg-app-surface p-2 text-ink shadow-pop-lg"
           >
             <div className="flex items-center justify-between gap-1 pl-1">
               <button
@@ -166,7 +166,7 @@ export function DatePicker({
                 aria-expanded={isMonthsMode}
                 aria-label={`${es.datePickerChooseMonth}: ${headerLabel}`}
                 onClick={onToggleMode}
-                className={`flex h-10 items-center gap-1 rounded-full px-3 font-display text-base font-semibold transition-colors duration-200 hover:bg-[#F0F5FB] ${FOCUS}`}
+                className={`flex h-10 items-center gap-1 rounded-full px-3 font-display text-base font-semibold transition-colors duration-200 hover:bg-app-hover ${FOCUS}`}
               >
                 <span id={titleId} aria-live="polite">
                   {headerLabel}
@@ -204,7 +204,7 @@ export function DatePicker({
                         FOCUS,
                         month.selected
                           ? 'bg-primary-200 font-semibold text-primary-900'
-                          : 'hover:bg-[#F0F5FB] disabled:hover:bg-transparent',
+                          : 'hover:bg-app-hover disabled:hover:bg-transparent',
                       )}
                     >
                       {month.label}
@@ -244,8 +244,8 @@ export function DatePicker({
                                 cell.selected
                                   ? 'border-transparent bg-primary-200 font-semibold text-primary-900'
                                   : cell.isToday
-                                    ? 'border-primary-400 hover:bg-[#F0F5FB] disabled:hover:bg-transparent'
-                                    : 'border-transparent hover:bg-[#F0F5FB] disabled:hover:bg-transparent',
+                                    ? 'border-primary-400 hover:bg-app-hover disabled:hover:bg-transparent'
+                                    : 'border-transparent hover:bg-app-hover disabled:hover:bg-transparent',
                               )}
                             >
                               {cell.day}

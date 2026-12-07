@@ -72,7 +72,7 @@ function ScoreSlider({ field, min, max, disabled, onChange }: ScoreSliderProps) 
             key={step}
             aria-hidden="true"
             className={`pointer-events-none absolute top-3 h-1 w-1 rounded-full transition-colors duration-300 motion-reduce:transition-none ${
-              step + min <= field.value ? 'bg-white' : 'bg-[#C9D6E5]'
+              step + min <= field.value ? 'bg-app-surface' : 'bg-app-field'
             }`}
             style={{ left: `calc(${(step / (STEPS.length - 1)) * 100}% - 2px)` }}
           />
@@ -91,11 +91,11 @@ function ScoreSlider({ field, min, max, disabled, onChange }: ScoreSliderProps) 
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0.5 h-6 w-6 rounded-full border-[3px] border-event-monthly-accent bg-white shadow-[0_4px_12px_rgba(91,63,160,.28)] transition-[left] duration-300 ease-[cubic-bezier(.3,1.3,.5,1)] peer-focus-visible:ring-4 peer-focus-visible:ring-event-monthly-accent/40 motion-reduce:transition-none"
+          className="pointer-events-none absolute top-0.5 h-6 w-6 rounded-full border-[3px] border-event-monthly-accent bg-app-surface shadow-[0_4px_12px_rgba(91,63,160,.28)] transition-[left] duration-300 ease-[cubic-bezier(.3,1.3,.5,1)] peer-focus-visible:ring-4 peer-focus-visible:ring-event-monthly-accent/40 motion-reduce:transition-none"
           style={{ left: `calc(${field.percent}% - 12px)` }}
         />
       </div>
-      <div aria-hidden="true" className="flex justify-between text-[11px] text-[#8A97A8]">
+      <div aria-hidden="true" className="flex justify-between text-[11px] text-ink-disabled">
         <span>{es.voteScaleMin}</span>
         <span>{es.voteScaleMax}</span>
       </div>

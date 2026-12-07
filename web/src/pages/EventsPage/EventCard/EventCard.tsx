@@ -59,7 +59,7 @@ export function EventCard({
   return (
     <li
       className={clsx(
-        'relative flex animate-fade-up flex-wrap items-center gap-x-3.5 gap-y-3 rounded-[26px] border p-3.5 text-ink shadow-[0_6px_20px_rgba(60,90,130,.06)] transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-[3px] hover:shadow-[0_16px_34px_rgba(60,90,130,.12)] sm:flex-nowrap sm:gap-x-[18px] sm:pr-[18px]',
+        'relative flex animate-fade-up flex-wrap items-center gap-x-3.5 gap-y-3 rounded-[26px] border p-3.5 text-ink shadow-card-sm transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-[3px] hover:shadow-hover sm:flex-nowrap sm:gap-x-[18px] sm:pr-[18px]',
         cardClass,
       )}
       style={{ animationDelay: `${Math.min(index, 10) * STAGGER_MS}ms` }}

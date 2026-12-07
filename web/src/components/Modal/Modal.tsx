@@ -33,7 +33,7 @@ export function Modal({
   return createPortal(
     <div
       className={clsx(
-        'fixed inset-0 z-[100] flex items-center justify-center bg-[rgba(34,50,74,.32)] p-4 backdrop-blur-[6px]',
+        'fixed inset-0 z-[100] flex items-center justify-center bg-[var(--overlay)] p-4 backdrop-blur-[6px]',
         isClosing ? 'animate-fade-out-md' : 'animate-fade-in-md',
       )}
       onPointerDown={onBackdropPointerDown}
@@ -48,7 +48,7 @@ export function Modal({
         tabIndex={-1}
         onKeyDown={onPanelKeyDown}
         className={clsx(
-          'flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-[32px] bg-white text-ink shadow-[0_30px_80px_rgba(34,50,74,.28)] outline-none',
+          'flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-[32px] bg-app-surface text-ink shadow-modal-lg outline-none',
           maxWidthClass,
           isClosing ? 'animate-modal-card-out' : entranceClass,
         )}

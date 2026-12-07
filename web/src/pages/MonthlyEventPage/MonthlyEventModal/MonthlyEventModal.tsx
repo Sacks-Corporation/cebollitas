@@ -111,7 +111,7 @@ export function MonthlyEventModal({
             aria-label={es.close}
             onClick={onRequestClose}
             disabled={isBusy}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F2F6FA] text-ink-label outline-none transition-all duration-[250ms] hover:rotate-90 hover:bg-[#E6EEF7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:rotate-0 motion-reduce:transition-none sm:h-[38px] sm:w-[38px]"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-app-hover text-ink-label outline-none transition-all duration-[250ms] hover:rotate-90 hover:bg-app-border-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:rotate-0 motion-reduce:transition-none sm:h-[38px] sm:w-[38px]"
           >
             <X size={18} strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -177,7 +177,7 @@ export function MonthlyEventModal({
           />
         </div>
 
-        <div className="flex justify-end gap-2.5 border-t border-[#EEF2F7] px-5 pb-[22px] pt-4 sm:px-6">
+        <div className="flex justify-end gap-2.5 border-t border-app-border-soft px-5 pb-[22px] pt-4 sm:px-6">
           <Button variant="secondary" onClick={onRequestClose} disabled={isBusy || isClosing}>
             {es.cancel}
           </Button>

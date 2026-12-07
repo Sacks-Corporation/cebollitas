@@ -60,12 +60,12 @@ export function AttendeePicker({
               onClick={() => onToggle(person.id)}
               className={clsx(
                 'flex h-10 items-center gap-2 rounded-full border-[1.5px] pl-1 pr-3.5 text-[13.5px] font-medium text-ink outline-none transition-all duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:border-app-border-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 active:scale-95 sm:h-[38px]',
-                isOn ? 'border-[#9CC3E8] bg-[#EEF5FC]' : 'border-app-pill bg-white',
+                isOn ? 'border-primary-400 bg-primary-50' : 'border-app-pill bg-app-surface',
               )}
             >
               <Avatar
                 initials={person.initials}
-                toneClass={isOn ? 'bg-primary-400 text-white' : person.toneClass}
+                toneClass={isOn ? 'bg-primary-400 text-app-surface' : person.toneClass}
                 className="transition-all duration-[250ms]"
               >
                 {isOn ? <Check size={14} strokeWidth={3} /> : null}

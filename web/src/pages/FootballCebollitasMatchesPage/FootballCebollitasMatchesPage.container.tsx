@@ -19,9 +19,9 @@ import { CebollitasMatchDetailModal } from './CebollitasMatchDetailModal'
 import { CebollitasMatchModal } from './CebollitasMatchModal'
 import { FootballCebollitasMatchesPage, type CebollitasMatchRow, type TeamPanel } from './FootballCebollitasMatchesPage'
 
-const PANEL_WIN = 'border-[#CDEBD9] bg-[#EEF9F2]'
-const PANEL_DRAW = 'border-[#FBEBC8] bg-[#FFF8EA]'
-const PANEL_NEUTRAL = 'border-[#EEF2F7] bg-[#F6F8FB]'
+const PANEL_WIN = 'border-panel-win-border bg-panel-win-bg'
+const PANEL_DRAW = 'border-panel-draw-border bg-panel-draw-bg'
+const PANEL_NEUTRAL = 'border-app-border-soft bg-app-hover'
 
 export function FootballCebollitasMatchesPageContainer() {
   const { user, isAdmin } = useAuth()

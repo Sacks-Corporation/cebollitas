@@ -46,7 +46,7 @@ const TITLE =
 const ACTION =
   'grid h-10 w-10 place-items-center rounded-full outline-none transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400'
 
-const CHIP = 'inline-flex h-[26px] min-w-0 max-w-full items-center gap-[5px] rounded-full bg-[#F2F6FA] px-2.5 text-xs text-[#4A5A70]'
+const CHIP = 'inline-flex h-[26px] min-w-0 max-w-full items-center gap-[5px] rounded-full bg-app-hover px-2.5 text-xs text-ink-secondary'
 
 const VOTE_BUTTON =
   'relative z-10 inline-flex h-[42px] w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] border-event-monthly-btn bg-event-monthly-card text-sm font-semibold text-event-monthly-deep outline-none transition-all duration-[250ms] hover:border-event-monthly-line hover:bg-event-monthly-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 active:scale-[.97]'
@@ -90,7 +90,7 @@ export function MonthCard({
 
   return (
     <li
-      className="relative flex animate-fade-up flex-col overflow-hidden rounded-[28px] border border-app-border bg-white text-ink shadow-[0_8px_24px_rgba(60,90,130,.06)] transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-[3px] hover:shadow-[0_16px_34px_rgba(60,90,130,.12)] motion-reduce:transition-none"
+      className="relative flex animate-fade-up flex-col overflow-hidden rounded-[28px] border border-app-border bg-app-surface text-ink shadow-card-md transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-[3px] hover:shadow-hover motion-reduce:transition-none"
       style={{ animationDelay: `${index * STAGGER_MS}ms` }}
     >
       <div className="relative h-[150px] shrink-0 overflow-hidden">
@@ -107,11 +107,11 @@ export function MonthCard({
             <ImageIcon size={34} strokeWidth={1.5} className="opacity-[.55]" />
           </div>
         )}
-        <span className="absolute left-3 top-3 inline-flex h-[30px] items-center rounded-full bg-white/90 px-3.5 font-display text-[15px] font-semibold text-ink backdrop-blur-sm">
+        <span className="absolute left-3 top-3 inline-flex h-[30px] items-center rounded-full bg-app-surface/90 px-3.5 font-display text-[15px] font-semibold text-ink backdrop-blur-sm">
           {monthLabel}
         </span>
         {isCurrentMonth ? (
-          <span className="absolute right-3 top-3 inline-flex h-[26px] items-center rounded-full bg-ink px-2.5 text-xs font-semibold text-white">
+          <span className="absolute right-3 top-3 inline-flex h-[26px] items-center rounded-full bg-ink px-2.5 text-xs font-semibold text-app-surface">
             {es.monthCurrent}
           </span>
         ) : null}
@@ -168,7 +168,7 @@ export function MonthCard({
               ) : null}
               {amountText ? <span className={CHIP}>{amountText}</span> : null}
               {averageText ? (
-                <span className="inline-flex h-[26px] items-center gap-[5px] rounded-full bg-warning-bg px-2.5 text-xs font-bold text-[#7A4F00]">
+                <span className="inline-flex h-[26px] items-center gap-[5px] rounded-full bg-warning-bg px-2.5 text-xs font-bold text-warning-ink">
                   <Star size={12} fill="currentColor" strokeWidth={0} aria-hidden="true" />
                   <span className="sr-only">{es.generalAverage}: </span>
                   {averageText}
@@ -177,7 +177,7 @@ export function MonthCard({
             </div>
           </div>
         ) : showOrganizeNotice ? null : (
-          <span className="text-sm text-[#8A97A8]">{es.monthNoEvent}</span>
+          <span className="text-sm text-ink-disabled">{es.monthNoEvent}</span>
         )}
 
         {hasBottom ? (

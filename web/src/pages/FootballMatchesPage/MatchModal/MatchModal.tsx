@@ -95,7 +95,7 @@ export function MatchModal({
             type="button"
             aria-label={es.close}
             onClick={onRequestClose}
-            className="grid h-10 w-10 place-items-center rounded-full bg-[#F2F6FA] text-ink-label outline-none transition-all duration-[250ms] hover:rotate-90 hover:bg-[#E6EEF7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 sm:h-[38px] sm:w-[38px]"
+            className="grid h-10 w-10 place-items-center rounded-full bg-app-hover text-ink-label outline-none transition-all duration-[250ms] hover:rotate-90 hover:bg-app-border-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 sm:h-[38px] sm:w-[38px]"
           >
             <X size={18} strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -136,7 +136,7 @@ export function MatchModal({
               <div className="relative grid h-14 grid-cols-3 rounded-[18px] bg-app-chip p-[5px]">
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-[5px] left-[5px] top-[5px] w-[calc((100%-10px)/3)] rounded-[14px] bg-white shadow-[0_4px_12px_rgba(60,90,130,.12)] transition-transform duration-[350ms] ease-[cubic-bezier(.3,1.3,.5,1)] motion-reduce:transition-none"
+                  className="absolute bottom-[5px] left-[5px] top-[5px] w-[calc((100%-10px)/3)] rounded-[14px] bg-app-surface shadow-chip transition-transform duration-[350ms] ease-[cubic-bezier(.3,1.3,.5,1)] motion-reduce:transition-none"
                   style={{ transform: `translateX(${Math.max(resultIndex, 0) * 100}%)` }}
                 />
                 {MATCH_RESULTS.map((value) => (
@@ -182,7 +182,7 @@ export function MatchModal({
           <TextField label={es.matchStadium} field={fields.stadium} error={errors.stadium} shakeKey={shakeKey} />
         </div>
 
-        <div className="flex justify-end gap-2.5 border-t border-[#EEF2F7] px-5 pb-[22px] pt-4 sm:px-6">
+        <div className="flex justify-end gap-2.5 border-t border-app-border-soft px-5 pb-[22px] pt-4 sm:px-6">
           <Button variant="secondary" onClick={onRequestClose} disabled={isSubmitting || isClosing}>
             {es.cancel}
           </Button>

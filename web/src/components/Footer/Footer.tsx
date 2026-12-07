@@ -47,11 +47,11 @@ export function Footer({
   }
 
   const linkClass =
-    'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-ink-secondary transition-colors hover:bg-app-surface-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white'
+    'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-ink-secondary transition-colors hover:bg-app-surface-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400'
 
   return (
     <footer className="px-4 pb-6">
-      <div className="mx-auto flex max-w-[1152px] flex-wrap items-center justify-between gap-3 rounded-[22px] border border-app-border bg-white/60 px-5 py-3.5 text-[13px] text-ink-label dark:border-white/10 dark:bg-white/5 dark:text-gray-300">
+      <div className="mx-auto flex max-w-[1152px] flex-wrap items-center justify-between gap-3 rounded-[22px] border border-app-border bg-app-surface/60 px-5 py-3.5 text-[13px] text-ink-label">
         <p>
           <span>{copyright}</span>
           {version ? <span className="ml-1.5 opacity-70">v{version}</span> : null}

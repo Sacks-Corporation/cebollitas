@@ -56,7 +56,7 @@ export function PhotoLightbox({
       onKeyDown={onPanelKeyDown}
       onClick={onBackdropClick}
       className={clsx(
-        'fixed inset-0 z-[110] flex items-center justify-center bg-[rgba(20,30,46,.88)] p-6 outline-none',
+        'fixed inset-0 z-[110] flex items-center justify-center bg-[var(--lightbox)] p-6 outline-none',
         isClosing ? 'animate-fade-out-md' : 'animate-fade-in-md',
       )}
     >

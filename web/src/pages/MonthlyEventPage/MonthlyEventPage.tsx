@@ -29,7 +29,7 @@ export type MonthlyEventPageProps = {
 export function MonthlyEventPage({ isLoading, items, onOpen, onCreate, onEdit, onDelete, onVote }: MonthlyEventPageProps) {
   return (
     <section className="flex flex-col gap-6">
-      <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink dark:text-white">
+      <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
         {es.monthlyEvent}
       </h2>
 

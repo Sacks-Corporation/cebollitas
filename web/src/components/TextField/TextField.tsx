@@ -17,14 +17,14 @@ export type TextFieldProps = {
 }
 
 const CONTROL =
-  'peer w-full rounded-2xl border-[1.5px] bg-white text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-200'
+  'peer w-full rounded-2xl border-[1.5px] bg-app-surface text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-200'
 const CONTROL_OK =
   'border-app-field focus:border-primary-400 focus:shadow-[0_0_0_4px_rgba(127,174,220,.2)]'
 const CONTROL_ERROR =
   'border-error-border focus:border-error-border focus:shadow-[0_0_0_4px_rgba(229,138,155,.18)]'
 
 const LABEL =
-  'pointer-events-none absolute left-3 -top-[9px] bg-white px-1.5 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(.2,.8,.2,1)]'
+  'pointer-events-none absolute left-3 -top-[9px] bg-app-surface px-1.5 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(.2,.8,.2,1)]'
 
 /**
  * Outlined field with a floating label. The label floats while the control is
@@ -74,7 +74,7 @@ export function TextField({ id, label, field, error, multiline, counter, shakeKe
           {label}
         </label>
         {counter ? (
-          <span className="pointer-events-none absolute bottom-2.5 right-3.5 text-[11.5px] text-[#9AA6B6]">{counter}</span>
+          <span className="pointer-events-none absolute bottom-2.5 right-3.5 text-[11.5px] text-ink-disabled">{counter}</span>
         ) : null}
       </div>
       {error ? (

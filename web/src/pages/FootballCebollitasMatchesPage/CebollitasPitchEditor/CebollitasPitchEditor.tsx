@@ -32,8 +32,8 @@ export type CebollitasPitchEditorProps = {
 }
 
 const TEAM_STYLES = {
-  team1: { dot: 'bg-[#7FAEDC]', ink: 'text-[#2F5F8F]', input: 'border-[#BFD9F2]' },
-  team2: { dot: 'bg-[#A78BDF]', ink: 'text-[#5B3FA0]', input: 'border-[#D9CCF5]' },
+  team1: { dot: 'bg-primary-400', ink: 'text-event-regular-ink', input: 'border-pitch-team1-bg' },
+  team2: { dot: 'bg-event-monthly-accent', ink: 'text-event-monthly-ink', input: 'border-pitch-team2-bg' },
 } as const
 
 function TeamHeader({ team }: { team: EditorTeam }) {
@@ -42,7 +42,7 @@ function TeamHeader({ team }: { team: EditorTeam }) {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <span
         className={clsx(
-          'inline-flex h-7 items-center gap-1.5 rounded-full bg-white/90 px-3 text-[13px] font-bold',
+          'inline-flex h-7 items-center gap-1.5 rounded-full bg-app-surface/90 px-3 text-[13px] font-bold',
           style.ink,
         )}
       >
@@ -62,8 +62,8 @@ function TeamHeader({ team }: { team: EditorTeam }) {
               className={clsx(
                 'h-10 min-w-[44px] rounded-full px-3 text-xs sm:h-7 sm:px-2.5 font-semibold outline-none transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-500',
                 isActive
-                  ? 'bg-white text-ink shadow-[0_3px_8px_rgba(34,50,74,.18)]'
-                  : 'bg-white/40 text-ink-secondary hover:bg-white/70',
+                  ? 'bg-app-surface text-ink shadow-chip'
+                  : 'bg-app-surface/40 text-ink-secondary hover:bg-app-surface/70',
               )}
             >
               {option}
@@ -103,7 +103,7 @@ function TeamRows({
               aria-invalid={slot.hasError}
               aria-describedby={slot.hasError && hasMessage ? errorId : undefined}
               className={clsx(
-                'h-10 w-full min-w-0 max-w-[112px] sm:h-8 flex-1 rounded-full border-2 bg-white/95 px-1.5 text-center text-[11px] font-semibold text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:font-medium placeholder:text-ink-disabled focus:border-primary-500 focus:shadow-[0_0_0_3px_rgba(255,255,255,.55)] sm:px-2 sm:text-xs',
+                'h-10 w-full min-w-0 max-w-[112px] sm:h-8 flex-1 rounded-full border-2 bg-app-surface/95 px-1.5 text-center text-[11px] font-semibold text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:font-medium placeholder:text-ink-disabled focus:border-primary-500 focus:shadow-[0_0_0_3px_rgb(var(--c-surface)/.55)] sm:px-2 sm:text-xs',
                 slot.hasError
                   ? clsx('border-error-border', shakeKey % 2 === 0 ? 'animate-shake-a' : 'animate-shake-b')
                   : style.input,

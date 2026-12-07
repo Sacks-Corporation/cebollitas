@@ -56,7 +56,7 @@ const ACTIONS_WIDTH = 'w-[14%]'
 
 // The row hover lives on the cells (a <tr> cannot have a radius); the first/last ones round the ends.
 // Vertical padding, font size and color are set per cell: clsx does not merge conflicting utilities.
-const CELL = 'px-1 tabular-nums transition-colors duration-200 group-hover:bg-[#F7FAFD]'
+const CELL = 'px-1 tabular-nums transition-colors duration-200 group-hover:bg-app-hover'
 const TEXT_CELL = 'py-2.5 text-[15px]'
 
 const ACTION =
@@ -77,7 +77,7 @@ export function FootballMatchesPage({
   return (
     <section className="flex flex-col gap-6">
       <div className="flex animate-fade-up flex-wrap items-end justify-between gap-4">
-        <h2 className="font-display text-[36px] font-semibold tracking-[-.02em] text-ink dark:text-white">
+        <h2 className="font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
           {es.footballMatches}
         </h2>
         <Button onClick={onCreate} className="gap-2 pl-[18px] pr-[22px]">
@@ -102,12 +102,12 @@ export function FootballMatchesPage({
       {isLoading ? (
         <PageSpinner />
       ) : isEmpty || rows.length === 0 ? (
-        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-white px-6 py-12 text-center text-ink-muted">
+        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
           {isEmpty ? es.matchesEmpty : es.matchesNoResults}
         </p>
       ) : (
         // relative: keeps the sr-only header inside the scroll area, otherwise it widens the page on mobile.
-        <div className="relative overflow-x-auto overflow-y-hidden rounded-[28px] border border-app-border bg-white p-2 shadow-[0_10px_30px_rgba(60,90,130,.06)]">
+        <div className="relative overflow-x-auto overflow-y-hidden rounded-[28px] border border-app-border bg-app-surface p-2 shadow-card">
           <table
             className={clsx(
               'w-full table-fixed border-separate border-spacing-0',
@@ -127,7 +127,7 @@ export function FootballMatchesPage({
                     key={col.label}
                     scope="col"
                     className={clsx(
-                      'bg-[#F4F8FC] px-1 py-3 text-xs font-bold uppercase tracking-[.04em] text-ink-muted',
+                      'bg-app-hover px-1 py-3 text-xs font-bold uppercase tracking-[.04em] text-ink-muted',
                       col.align === 'right' ? 'text-right' : 'text-left',
                       index === 0 && 'rounded-l-[20px] pl-3.5',
                       index === BASE_COLUMNS.length - 1 && !showActions && 'rounded-r-[20px] pr-3.5',
@@ -137,7 +137,7 @@ export function FootballMatchesPage({
                   </th>
                 ))}
                 {showActions ? (
-                  <th scope="col" className="rounded-r-[20px] bg-[#F4F8FC] px-1 py-3 pr-3.5">
+                  <th scope="col" className="rounded-r-[20px] bg-app-hover px-1 py-3 pr-3.5">
                     <span className="sr-only">{es.actions}</span>
                   </th>
                 ) : null}
@@ -174,7 +174,7 @@ export function FootballMatchesPage({
                     {row.stadium ? (
                       <span
                         title={row.stadium}
-                        className="inline-flex h-7 max-w-full items-center rounded-full bg-[#F2F6FA] px-3 text-[13px] text-[#4A5A70]"
+                        className="inline-flex h-7 max-w-full items-center rounded-full bg-app-hover px-3 text-[13px] text-ink-secondary"
                       >
                         <span className="truncate">{row.stadium}</span>
                       </span>

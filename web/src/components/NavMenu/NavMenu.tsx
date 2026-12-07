@@ -14,7 +14,7 @@ const focusRing =
 
 const pillBase =
   'flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)]'
-const pillActive = 'bg-white text-ink shadow-[0_2px_10px_rgba(60,90,130,.12)]'
+const pillActive = 'bg-app-surface text-ink shadow-nav'
 const pillIdle = 'text-ink-label hover:text-ink'
 
 export type DesktopNavProps = {
@@ -63,7 +63,7 @@ export function DesktopNav({ items, openKey, navRef, onToggle, onClose }: Deskto
               />
             </button>
             {open ? (
-              <div className="absolute left-0 top-[calc(100%+10px)] z-[80] flex min-w-[220px] animate-dropdown-pop flex-col rounded-[20px] border border-app-border-soft bg-white p-1.5 shadow-[0_18px_40px_rgba(60,90,130,.16)]">
+              <div className="absolute left-0 top-[calc(100%+10px)] z-[80] flex min-w-[220px] animate-dropdown-pop flex-col rounded-[20px] border border-app-border-soft bg-app-surface p-1.5 shadow-pop">
                 {item.children.map((child) => (
                   <NavLink
                     key={child.to}
@@ -84,7 +84,7 @@ export function DesktopNav({ items, openKey, navRef, onToggle, onClose }: Deskto
                       <>
                         {child.label}
                         {isActive ? (
-                          <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#6FA3D6]" />
+                          <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-primary-400" />
                         ) : null}
                       </>
                     )}

@@ -52,9 +52,9 @@ export function isFigura(playerName: string, figura: string | null): boolean {
 
 // Full class names so Tailwind can see them statically.
 export const CEBOLLITAS_WINNER_STYLES: Record<CebollitasWinner, { label: string; chip: string; activeInk: string }> = {
-  team1: { label: es.wonTeam1, chip: 'bg-success-bg text-[#245E43]', activeInk: 'text-[#245E43]' },
-  draw: { label: es.resultDraw, chip: 'bg-warning-bg text-[#7A4F00]', activeInk: 'text-[#7A4F00]' },
-  team2: { label: es.wonTeam2, chip: 'bg-success-bg text-[#245E43]', activeInk: 'text-[#245E43]' },
+  team1: { label: es.wonTeam1, chip: 'bg-success-bg text-success-ink', activeInk: 'text-success-ink' },
+  draw: { label: es.resultDraw, chip: 'bg-warning-bg text-warning-ink', activeInk: 'text-warning-ink' },
+  team2: { label: es.wonTeam2, chip: 'bg-success-bg text-success-ink', activeInk: 'text-success-ink' },
 }
 
 /** Display order of the winner control: Equipo 1, Empate, Equipo 2. */

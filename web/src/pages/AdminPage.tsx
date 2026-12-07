@@ -20,12 +20,12 @@ export function AdminPage() {
   }
 
   return (
-    <section className="rounded-lg bg-argentina-celeste/10 p-4 dark:bg-argentina-navy">
+    <section className="rounded-lg bg-primary-400/10 p-4">
       <h2 className="mb-4 text-xl font-semibold">{es.admin}</h2>
       <button
         type="button"
         disabled={isDownloading}
-        className="flex items-center justify-center gap-2 rounded bg-argentina-celeste px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex items-center justify-center gap-2 rounded bg-primary-200 px-4 py-2 text-primary-900 disabled:cursor-not-allowed disabled:opacity-60"
         onClick={() => downloadBackup.mutate()}
       >
         {isDownloading ? <Spinner size={16} label={es.downloadingBackup} /> : null}

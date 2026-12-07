@@ -57,7 +57,7 @@ export function CebollitasMatchDetailModal({
             type="button"
             aria-label={es.close}
             onClick={onRequestClose}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F2F6FA] text-ink-label outline-none transition-all duration-[250ms] hover:rotate-90 hover:bg-[#E6EEF7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 sm:h-[38px] sm:w-[38px]"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-app-hover text-ink-label outline-none transition-all duration-[250ms] hover:rotate-90 hover:bg-app-border-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 sm:h-[38px] sm:w-[38px]"
           >
             <X size={18} strokeWidth={2.2} aria-hidden="true" />
           </button>

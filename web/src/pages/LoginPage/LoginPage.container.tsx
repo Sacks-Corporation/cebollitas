@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../../contexts/AuthContext'
+import { useTheme } from '../../contexts/ThemeContext'
 import { es } from '../../i18n/es'
 import { LoginPage } from './LoginPage'
 
@@ -15,6 +16,7 @@ function getGoogleButtonWidth() {
 }
 
 export function LoginPageContainer() {
+  const { theme } = useTheme()
   const [error, setError] = useState<string | null>(null)
   const [isLoggingIn, setIsLoggingIn] = useState(false)
   const [googleButtonWidth, setGoogleButtonWidth] = useState(getGoogleButtonWidth)
@@ -46,6 +48,7 @@ export function LoginPageContainer() {
     <LoginPage
       showGoogleButton={Boolean(clientId)}
       googleButtonWidth={googleButtonWidth}
+      googleButtonTheme={theme === 'dark' ? 'filled_black' : 'outline'}
       isLoggingIn={isLoggingIn}
       error={error}
       onGoogleCredential={(token) => void onLogin(token)}

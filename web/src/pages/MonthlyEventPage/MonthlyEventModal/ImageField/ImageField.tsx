@@ -65,7 +65,7 @@ export function ImageField({
                 className="h-full w-full object-cover"
               />
               {isUploading ? (
-                <div role="status" className="absolute inset-0 grid place-items-center bg-white/75 text-primary-700">
+                <div role="status" className="absolute inset-0 grid place-items-center bg-app-surface/75 text-primary-700">
                   <span className="flex items-center gap-2 text-sm font-semibold">
                     <Loader2 size={18} className="animate-spin" aria-hidden="true" />
                     {es.uploadingImage}
@@ -81,8 +81,8 @@ export function ImageField({
               <label
                 className={clsx(
                   SMALL_BUTTON,
-                  'border-app-border-strong bg-white text-ink-secondary',
-                  isUploading ? 'cursor-not-allowed opacity-60' : 'hover:bg-[#F4F8FC]',
+                  'border-app-border-strong bg-app-surface text-ink-secondary',
+                  isUploading ? 'cursor-not-allowed opacity-60' : 'hover:bg-app-hover',
                 )}
               >
                 <ImagePlus size={15} aria-hidden="true" />
@@ -101,7 +101,7 @@ export function ImageField({
                 aria-label={es.removeImage}
                 disabled={isUploading}
                 onClick={onClear}
-                className={clsx(SMALL_BUTTON, 'border-error-border bg-white text-error', !isUploading && 'hover:bg-error-bg')}
+                className={clsx(SMALL_BUTTON, 'border-error-border bg-app-surface text-error', !isUploading && 'hover:bg-error-bg')}
               >
                 <Trash2 size={15} aria-hidden="true" />
                 {es.monthlyImageRemove}
@@ -111,7 +111,7 @@ export function ImageField({
         ) : (
           <label
             className={clsx(
-              'relative flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[20px] border-[1.5px] border-dashed bg-white px-4 py-7 text-center text-sm font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-400',
+              'relative flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[20px] border-[1.5px] border-dashed bg-app-surface px-4 py-7 text-center text-sm font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-400',
               error
                 ? 'border-error-border text-error'
                 : 'border-app-border-strong text-primary-700 hover:border-primary-400 hover:bg-primary-50',

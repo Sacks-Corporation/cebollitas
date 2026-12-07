@@ -35,7 +35,7 @@ export function PageSpinner({ label = es.loading, className }: PageSpinnerProps)
     <div
       role="status"
       aria-live="polite"
-      className={`flex flex-col items-center justify-center gap-3 py-16 text-argentina-celesteDark dark:text-argentina-celeste ${
+      className={`flex flex-col items-center justify-center gap-3 py-16 text-primary-500 ${
         className ?? ''
       }`}
     >

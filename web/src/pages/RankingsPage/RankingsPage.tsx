@@ -33,9 +33,9 @@ export type RankingsPageProps = {
 
 // Full class names so Tailwind can see them statically.
 const MEDAL_STYLES = {
-  gold: { card: 'podium-gold', bar: 'podium-bar-gold', ink: 'text-[#8A5A00]' },
-  silver: { card: 'podium-silver', bar: 'podium-bar-silver', ink: 'text-[#3E5677]' },
-  bronze: { card: 'podium-bronze', bar: 'podium-bar-bronze', ink: 'text-[#9A4A22]' },
+  gold: { card: 'podium-gold', bar: 'podium-bar-gold', ink: 'text-podium-gold-ink' },
+  silver: { card: 'podium-silver', bar: 'podium-bar-silver', ink: 'text-podium-silver-ink' },
+  bronze: { card: 'podium-bronze', bar: 'podium-bar-bronze', ink: 'text-podium-bronze-ink' },
 } as const
 
 const STAGGER_MS = 55
@@ -45,19 +45,19 @@ function PodiumCard({ entry, index }: { entry: PodiumEntry; index: number }) {
 
   return (
     <li
-      className={`${style.card} relative flex animate-fade-up-lg flex-col gap-[18px] overflow-hidden rounded-[28px] border border-white/80 p-[22px] transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1`}
+      className={`${style.card} relative flex animate-fade-up-lg flex-col gap-[18px] overflow-hidden rounded-[28px] border border-app-surface/80 p-[22px] transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1`}
       style={{ animationDelay: `${index * STAGGER_MS}ms` }}
     >
       <div className="flex items-center justify-between">
         <span
-          className={`flex h-[30px] items-center rounded-full bg-white/75 px-3 font-display text-sm font-semibold ${style.ink}`}
+          className={`flex h-[30px] items-center rounded-full bg-app-surface/75 px-3 font-display text-sm font-semibold ${style.ink}`}
         >
           {entry.place}
           {es.rankingPlaceSuffix}
         </span>
         <span
           aria-hidden="true"
-          className={`flex h-12 w-12 items-center justify-center rounded-[18px] bg-white/70 font-display font-semibold ${style.ink}`}
+          className={`flex h-12 w-12 items-center justify-center rounded-[18px] bg-app-surface/70 font-display font-semibold ${style.ink}`}
         >
           {entry.initials}
         </span>
@@ -88,7 +88,7 @@ function PodiumCard({ entry, index }: { entry: PodiumEntry; index: number }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={entry.attendance}
-          className="h-2 overflow-hidden rounded-full bg-white/70"
+          className="h-2 overflow-hidden rounded-full bg-app-surface/70"
         >
           <div
             className={`${style.bar} h-full origin-left animate-grow-x-lg rounded-full`}
@@ -151,14 +151,14 @@ function RankingRow({ entry, index }: { entry: RankingListEntry; index: number }
 export function RankingsPage({ isLoading, isEmpty, podium, rest }: RankingsPageProps) {
   return (
     <section className="flex flex-col gap-6">
-      <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink dark:text-white">
+      <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
         {es.rankings}
       </h2>
 
       {isLoading ? (
         <PageSpinner />
       ) : isEmpty ? (
-        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-white px-6 py-12 text-center text-ink-muted">
+        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
           {es.noData}
         </p>
       ) : (
@@ -172,7 +172,7 @@ export function RankingsPage({ isLoading, isEmpty, podium, rest }: RankingsPageP
           {rest.length > 0 ? (
             <ol
               start={4}
-              className="flex flex-col rounded-[28px] border border-app-border bg-white p-2 shadow-[0_10px_30px_rgba(60,90,130,.06)]"
+              className="flex flex-col rounded-[28px] border border-app-border bg-app-surface p-2 shadow-card"
             >
               {rest.map((entry, index) => (
                 <RankingRow key={entry.userId} entry={entry} index={index} />

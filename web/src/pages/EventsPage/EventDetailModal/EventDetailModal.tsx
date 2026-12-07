@@ -53,11 +53,11 @@ export function EventDetailModal({ titleId, isLoading, view, isClosing, onReques
           <div className={`flex flex-col gap-3 px-5 pb-[22px] pt-[26px] sm:px-[26px] ${view.gradientClass}`}>
             <div className="flex items-center justify-between">
               <span
-                className={`inline-flex h-[26px] items-center rounded-full bg-white/75 px-3 text-xs font-semibold ${view.inkClass}`}
+                className={`inline-flex h-[26px] items-center rounded-full bg-app-surface/75 px-3 text-xs font-semibold ${view.inkClass}`}
               >
                 {view.badgeLabel}
               </span>
-              <CloseButton onClick={onRequestClose} className="bg-white/75" />
+              <CloseButton onClick={onRequestClose} className="bg-app-surface/75" />
             </div>
             <h3
               id={titleId}
@@ -70,7 +70,7 @@ export function EventDetailModal({ titleId, isLoading, view, isClosing, onReques
 
           <div className="flex max-h-[55vh] min-h-0 flex-col gap-3 overflow-y-auto overflow-x-hidden px-5 pb-[26px] pt-[22px] sm:px-[26px]">
             <h4 className="text-[13px] font-semibold text-ink-secondary">{es.description}</h4>
-            <p className="mb-2 whitespace-pre-line text-[15px] leading-[1.6] text-[#33445C] [overflow-wrap:anywhere]">
+            <p className="mb-2 whitespace-pre-line text-[15px] leading-[1.6] text-ink-secondary [overflow-wrap:anywhere]">
               {view.description}
             </p>
             <h4 className="text-[13px] font-semibold text-ink-secondary">{es.attendees}</h4>
@@ -79,7 +79,7 @@ export function EventDetailModal({ titleId, isLoading, view, isClosing, onReques
                 {view.people.map((person, index) => (
                   <li
                     key={person.id}
-                    className="flex h-[34px] animate-fade-up-md items-center gap-2 rounded-full bg-[#F4F8FC] pl-1 pr-3 text-[13px]"
+                    className="flex h-[34px] animate-fade-up-md items-center gap-2 rounded-full bg-app-hover pl-1 pr-3 text-[13px]"
                     style={{ animationDelay: `${index * STAGGER_MS}ms` }}
                   >
                     <Avatar initials={person.initials} toneClass={person.toneClass} size={26} />

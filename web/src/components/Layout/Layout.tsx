@@ -26,7 +26,7 @@ function LogoutButton({ onLogout, className }: { onLogout: () => void; className
     <button
       type="button"
       onClick={onLogout}
-      className={`${className} items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white whitespace-nowrap transition duration-200 hover:-translate-y-px hover:bg-[#33476A] active:scale-[.97] ${focusRing}`}
+      className={`${className} items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-app-surface whitespace-nowrap transition duration-200 hover:-translate-y-px hover:bg-ink-hover active:scale-[.97] ${focusRing}`}
     >
       <LogOut size={15} aria-hidden="true" />
       {es.logout}
@@ -40,7 +40,7 @@ export function Layout({ children, menuOpen, version, onToggleMenu, onCloseMenu,
       <TopProgressBar />
       <header className="sticky top-0 z-[70] px-4 pt-4">
         <div className="relative mx-auto max-w-[1152px]">
-          <div className="flex items-center justify-between gap-3 rounded-[26px] border border-app-border-soft bg-white/80 py-2 pl-3.5 pr-2 shadow-[0_10px_30px_rgba(60,90,130,.08)] backdrop-blur-[16px]">
+          <div className="flex items-center justify-between gap-3 rounded-[26px] border border-app-border-soft bg-app-surface/80 py-2 pl-3.5 pr-2 shadow-header backdrop-blur-[16px]">
             <Link
               to="/rankings"
               onClick={onCloseMenu}
@@ -71,7 +71,7 @@ export function Layout({ children, menuOpen, version, onToggleMenu, onCloseMenu,
           </div>
 
           {menuOpen ? (
-            <nav className="absolute left-0 right-0 top-[calc(100%+10px)] flex animate-dropdown-pop flex-col gap-1 rounded-[22px] border border-app-border-soft bg-white/90 p-2 shadow-[0_18px_40px_rgba(60,90,130,.16)] backdrop-blur-[16px] lg:hidden">
+            <nav className="absolute left-0 right-0 top-[calc(100%+10px)] flex animate-dropdown-pop flex-col gap-1 rounded-[22px] border border-app-border-soft bg-app-surface/90 p-2 shadow-pop backdrop-blur-[16px] lg:hidden">
               <MobileNav onNavigate={onCloseMenu} />
               <LogoutButton onLogout={onLogout} className="mt-1 flex h-11 w-full" />
             </nav>

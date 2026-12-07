@@ -27,12 +27,12 @@ const VARIANTS: Record<ButtonVariant, Record<ButtonSize, string>> = {
     sm: 'bg-primary-200 text-primary-900 hover:-translate-y-px hover:bg-primary-300',
   },
   secondary: {
-    md: 'border-[1.5px] border-app-border-strong bg-white text-ink-secondary hover:bg-[#F4F8FC]',
-    sm: 'border-[1.5px] border-app-border-strong bg-white text-ink-secondary hover:bg-[#F4F8FC]',
+    md: 'border-[1.5px] border-app-border-strong bg-app-surface text-ink-secondary hover:bg-app-hover',
+    sm: 'border-[1.5px] border-app-border-strong bg-app-surface text-ink-secondary hover:bg-app-hover',
   },
   danger: {
-    md: 'bg-error text-white shadow-[0_8px_20px_rgba(194,86,107,.28)] hover:-translate-y-0.5 hover:bg-[#A9475A] hover:shadow-[0_12px_26px_rgba(194,86,107,.36)]',
-    sm: 'bg-error text-white hover:-translate-y-px hover:bg-[#A9475A]',
+    md: 'bg-error-solid text-white shadow-[0_8px_20px_rgba(194,86,107,.28)] hover:-translate-y-0.5 hover:bg-error-solid-hover hover:shadow-[0_12px_26px_rgba(194,86,107,.36)]',
+    sm: 'bg-error-solid text-white hover:-translate-y-px hover:bg-error-solid-hover',
   },
   monthly: {
     md: 'bg-event-monthly-btn text-event-monthly-btn-ink hover:-translate-y-px hover:bg-event-monthly-btn-hover',

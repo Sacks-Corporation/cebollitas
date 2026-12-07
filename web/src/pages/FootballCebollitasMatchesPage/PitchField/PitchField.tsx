@@ -9,7 +9,7 @@ export type PitchFieldProps = {
   children: ReactNode
 }
 
-const LINE = 'absolute border-white/90'
+const LINE = 'absolute border-app-surface/90'
 
 /** Mowed-grass pitch with its markings. Children are positioned by the caller over the whole field. */
 export function PitchField({ orientation, className, label, children }: PitchFieldProps) {
@@ -25,7 +25,7 @@ export function PitchField({ orientation, className, label, children }: PitchFie
         className,
       )}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[4%] rounded-[10px] border-2 border-white/90">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-[4%] rounded-[10px] border-2 border-app-surface/90">
         {horizontal ? (
           <>
             <div className={clsx(LINE, 'bottom-0 left-1/2 top-0 -translate-x-1/2 border-l-2')} />

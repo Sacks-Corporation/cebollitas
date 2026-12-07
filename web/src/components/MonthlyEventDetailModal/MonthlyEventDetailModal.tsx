@@ -84,7 +84,7 @@ export function MonthlyEventDetailModal({
                 <ImageIcon size={44} strokeWidth={1.5} />
               </div>
             )}
-            <CloseButton onClick={onRequestClose} className="absolute right-3.5 top-3.5 bg-white/90 backdrop-blur-sm" />
+            <CloseButton onClick={onRequestClose} className="absolute right-3.5 top-3.5 bg-app-surface/90 backdrop-blur-sm" />
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden px-5 pb-[26px] pt-[22px] sm:px-[26px]">
@@ -97,7 +97,7 @@ export function MonthlyEventDetailModal({
             >
               {view.title}
             </h3>
-            <p className="whitespace-pre-line text-[15px] leading-[1.6] text-[#33445C] [overflow-wrap:anywhere] [text-wrap:pretty]">
+            <p className="whitespace-pre-line text-[15px] leading-[1.6] text-ink-secondary [overflow-wrap:anywhere] [text-wrap:pretty]">
               {view.description}
             </p>
 
@@ -111,9 +111,9 @@ export function MonthlyEventDetailModal({
             </dl>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="flex flex-col gap-0.5 rounded-[20px] bg-[#FFF4DB] px-4 py-3.5">
-                <span className="text-xs font-semibold text-[#7A4F00]">{es.generalAverage}</span>
-                <span className="font-display text-[34px] font-semibold leading-[1.1] text-[#6B4600]">{view.averageText}</span>
+              <div className="flex flex-col gap-0.5 rounded-[20px] bg-highlight-bg px-4 py-3.5">
+                <span className="text-xs font-semibold text-warning-ink">{es.generalAverage}</span>
+                <span className="font-display text-[34px] font-semibold leading-[1.1] text-highlight-ink">{view.averageText}</span>
               </div>
               <div className="flex flex-col gap-0.5 rounded-[20px] bg-app-hover px-4 py-3.5">
                 <span className="text-xs font-semibold text-ink-muted">{es.voters}</span>
@@ -137,7 +137,7 @@ export function MonthlyEventDetailModal({
                 <>
                   <div className="grid grid-cols-3 gap-2">
                     {vote.scores.map((score) => (
-                      <div key={score.label} className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-white p-2.5 text-center">
+                      <div key={score.label} className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-app-surface p-2.5 text-center">
                         <span className="truncate text-[11px] font-semibold uppercase tracking-[.04em] text-ink-muted">
                           {score.label}
                         </span>
@@ -164,7 +164,7 @@ export function MonthlyEventDetailModal({
                 {view.people.map((person, index) => (
                   <li
                     key={person.id}
-                    className="flex h-[34px] animate-fade-up-md items-center gap-2 rounded-full bg-[#F4F8FC] pl-1 pr-3 text-[13px]"
+                    className="flex h-[34px] animate-fade-up-md items-center gap-2 rounded-full bg-app-hover pl-1 pr-3 text-[13px]"
                     style={{ animationDelay: `${index * STAGGER_MS}ms` }}
                   >
                     <Avatar initials={person.initials} toneClass={person.toneClass} size={26} />

@@ -54,7 +54,7 @@ export function TripCard({
 }: TripCardProps) {
   return (
     <li
-      className="relative flex animate-fade-up flex-col overflow-hidden rounded-[30px] border border-app-border bg-white text-ink shadow-[0_8px_24px_rgba(60,90,130,.06)] transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(60,90,130,.14)] motion-reduce:transition-none"
+      className="relative flex animate-fade-up flex-col overflow-hidden rounded-[30px] border border-app-border bg-app-surface text-ink shadow-card-md transition-[transform,box-shadow] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1 hover:shadow-lift motion-reduce:transition-none"
       style={{ animationDelay: `${Math.min(index, 10) * STAGGER_MS}ms` }}
     >
       <div className="relative h-[190px] shrink-0 overflow-hidden">
@@ -65,7 +65,7 @@ export function TripCard({
             <ImageIcon size={38} strokeWidth={1.5} className="opacity-50" />
           </div>
         )}
-        <span className="absolute bottom-3 right-3 inline-flex h-[26px] items-center rounded-full bg-white/[.88] px-2.5 text-xs font-semibold text-[#4A5A70] backdrop-blur-[8px]">
+        <span className="absolute bottom-3 right-3 inline-flex h-[26px] items-center rounded-full bg-app-surface/[.88] px-2.5 text-xs font-semibold text-ink-secondary backdrop-blur-[8px]">
           {photoCountLabel}
         </span>
       </div>

@@ -26,7 +26,7 @@ export function TripEventPage({ isLoading, rows, members, onCreate, onEdit, onDe
   return (
     <section className="flex flex-col gap-6">
       <div className="flex animate-fade-up flex-wrap items-end justify-between gap-4">
-        <h2 className="font-display text-[36px] font-semibold tracking-[-.02em] text-ink dark:text-white">{es.trips}</h2>
+        <h2 className="font-display text-[36px] font-semibold tracking-[-.02em] text-ink">{es.trips}</h2>
         <Button onClick={onCreate} className="gap-2 pl-[18px] pr-[22px]">
           <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
           {es.createTrip}
@@ -36,7 +36,7 @@ export function TripEventPage({ isLoading, rows, members, onCreate, onEdit, onDe
       {isLoading ? (
         <PageSpinner />
       ) : rows.length === 0 ? (
-        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-white px-6 py-12 text-center text-ink-muted">
+        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
           {es.tripsEmpty}
         </p>
       ) : (

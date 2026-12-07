@@ -10,7 +10,7 @@ export type AvatarStackProps = {
 }
 
 const BUBBLE =
-  '-ml-2 grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border-2 border-white text-[11px] font-bold first:ml-0'
+  '-ml-2 grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border-2 border-app-surface text-[11px] font-bold first:ml-0'
 
 /** Overlapping avatars with an optional "+N" bubble. Decorative: callers show the count as text. */
 export function AvatarStack({ members, extra, className }: AvatarStackProps) {

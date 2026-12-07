@@ -16,7 +16,7 @@ export type PhotoGalleryProps = {
 const FOCUS = 'outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400'
 
 const ARROW = clsx(
-  'absolute top-1/2 grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full bg-white/[.88] text-ink backdrop-blur-[8px] transition-[background-color,transform] duration-200 hover:scale-[1.06] hover:bg-white motion-reduce:transition-none',
+  'absolute top-1/2 grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full bg-app-surface/[.88] text-ink backdrop-blur-[8px] transition-[background-color,transform] duration-200 hover:scale-[1.06] hover:bg-app-surface motion-reduce:transition-none',
   FOCUS,
 )
 
@@ -36,7 +36,7 @@ export function PhotoGallery({ items, activeIndex, counterLabel, onPrevious, onN
 
   return (
     <div className="flex min-w-0 animate-fade-up-xl flex-col gap-2.5">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[30px] bg-[#E9EFF6]">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[30px] bg-app-surface-muted">
         <button
           type="button"
           aria-label={es.expandPhoto}
@@ -54,7 +54,7 @@ export function PhotoGallery({ items, activeIndex, counterLabel, onPrevious, onN
             <button type="button" aria-label={es.nextPhoto} onClick={onNext} className={clsx(ARROW, 'right-3')}>
               <ChevronRight size={20} strokeWidth={2.2} aria-hidden="true" />
             </button>
-            <span className="pointer-events-none absolute bottom-3.5 right-3.5 inline-flex h-7 items-center rounded-full bg-[rgba(34,50,74,.7)] px-3 text-xs font-semibold text-white">
+            <span className="pointer-events-none absolute bottom-3.5 right-3.5 inline-flex h-7 items-center rounded-full bg-[var(--scrim)] px-3 text-xs font-semibold text-white">
               {counterLabel}
             </span>
           </>
@@ -70,7 +70,7 @@ export function PhotoGallery({ items, activeIndex, counterLabel, onPrevious, onN
               aria-current={index === activeIndex ? 'true' : undefined}
               onClick={() => onSelect(index)}
               className={clsx(
-                'h-[68px] w-24 shrink-0 overflow-hidden rounded-[18px] border-[2.5px] bg-[#E9EFF6] transition-[opacity,border-color] duration-[250ms] hover:opacity-100 motion-reduce:transition-none',
+                'h-[68px] w-24 shrink-0 overflow-hidden rounded-[18px] border-[2.5px] bg-app-surface-muted transition-[opacity,border-color] duration-[250ms] hover:opacity-100 motion-reduce:transition-none',
                 FOCUS,
                 index === activeIndex ? 'border-primary-400 opacity-100' : 'border-transparent opacity-[.55]',
               )}

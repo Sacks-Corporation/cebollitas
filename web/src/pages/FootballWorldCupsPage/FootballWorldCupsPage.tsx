@@ -23,27 +23,27 @@ const STAGGER_MS = 55
 
 // Full class names so Tailwind can see them statically.
 const POSITION_STYLES: Record<number, string> = {
-  1: 'bg-[#FFE7B0] text-[#8A5A00]',
-  2: 'bg-[#DDE5F0] text-[#3E5677]',
-  3: 'bg-[#F8D9C4] text-[#9A4A22]',
+  1: 'bg-podium-gold-bg text-podium-gold-ink',
+  2: 'bg-podium-silver-bg text-podium-silver-ink',
+  3: 'bg-podium-bronze-bg text-podium-bronze-ink',
 }
 const DEFAULT_POSITION_STYLE = 'bg-app-chip text-ink-label'
 
 export function FootballWorldCupsPage({ isLoading, isEmpty, rows }: FootballWorldCupsPageProps) {
   return (
     <section className="flex flex-col gap-6">
-      <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink dark:text-white">
+      <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
         {es.footballWorldCups}
       </h2>
 
       {isLoading ? (
         <PageSpinner />
       ) : isEmpty ? (
-        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-white px-6 py-12 text-center text-ink-muted">
+        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
           {es.noData}
         </p>
       ) : (
-        <ol className="flex flex-col rounded-[28px] border border-app-border bg-white p-2 shadow-[0_10px_30px_rgba(60,90,130,.06)]">
+        <ol className="flex flex-col rounded-[28px] border border-app-border bg-app-surface p-2 shadow-card">
           {rows.map((row, index) => (
             <li
               key={row.userId}

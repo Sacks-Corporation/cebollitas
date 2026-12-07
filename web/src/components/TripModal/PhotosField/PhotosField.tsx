@@ -29,7 +29,7 @@ export function PhotosField({ labelId, tiles, canAdd, isUploading, onFileChange,
               title={es.removePhoto}
               onClick={() => onRemove(photo)}
               disabled={isUploading}
-              className="absolute right-1.5 top-1.5 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink-secondary outline-none transition-colors duration-200 hover:bg-error-bg hover:text-error focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 disabled:opacity-60 sm:h-[34px] sm:w-[34px]"
+              className="absolute right-1.5 top-1.5 grid h-10 w-10 place-items-center rounded-full bg-app-surface/90 text-ink-secondary outline-none transition-colors duration-200 hover:bg-error-bg hover:text-error focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 disabled:opacity-60 sm:h-[34px] sm:w-[34px]"
             >
               <Trash2 size={16} aria-hidden="true" />
             </button>
@@ -38,7 +38,7 @@ export function PhotosField({ labelId, tiles, canAdd, isUploading, onFileChange,
         {canAdd ? (
           <label
             className={clsx(
-              'relative flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[18px] border-[1.5px] border-dashed border-app-border-strong bg-white p-2 text-center text-[13px] font-semibold text-primary-700 transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-400',
+              'relative flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[18px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface p-2 text-center text-[13px] font-semibold text-primary-700 transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-400',
               isUploading ? 'cursor-progress' : 'hover:border-primary-400 hover:bg-primary-50',
             )}
           >

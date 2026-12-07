@@ -37,7 +37,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-10 animate-fade-up items-center gap-1.5 rounded-full border border-app-pill bg-white pl-3 pr-4 text-sm font-semibold text-[#4A5A70] outline-none transition-[background-color,transform] duration-[250ms] hover:-translate-x-0.5 hover:bg-[#F4F8FC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 motion-reduce:transition-none sm:h-[38px]"
+      className="inline-flex h-10 animate-fade-up items-center gap-1.5 rounded-full border border-app-pill bg-app-surface pl-3 pr-4 text-sm font-semibold text-ink-secondary outline-none transition-[background-color,transform] duration-[250ms] hover:-translate-x-0.5 hover:bg-app-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 motion-reduce:transition-none sm:h-[38px]"
     >
       <ArrowLeft size={16} strokeWidth={2.2} aria-hidden="true" />
       {es.back}
@@ -61,7 +61,7 @@ export function TripDetailPage({
 
   if (!detail) {
     return (
-      <section className="flex flex-col items-center gap-4 rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-white px-6 py-12 text-center">
+      <section className="flex flex-col items-center gap-4 rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center">
         <p className="text-ink-muted">{es.tripNotFound}</p>
         <BackButton onClick={onBack} />
       </section>
@@ -112,7 +112,7 @@ export function TripDetailPage({
         />
 
         <article
-          className="flex min-w-0 animate-fade-up-xl flex-col gap-4 rounded-[30px] border border-app-border bg-white p-5 text-ink shadow-[0_10px_30px_rgba(60,90,130,.06)] sm:p-[26px]"
+          className="flex min-w-0 animate-fade-up-xl flex-col gap-4 rounded-[30px] border border-app-border bg-app-surface p-5 text-ink shadow-card sm:p-[26px]"
           style={{ animationDelay: '80ms' }}
         >
           <span className="inline-flex h-[26px] items-center self-start rounded-full bg-event-trip-bg px-3 text-xs font-semibold text-event-trip-ink">
@@ -121,12 +121,12 @@ export function TripDetailPage({
           <h2 className="font-display text-[32px] font-semibold leading-[1.1] tracking-[-.02em] [overflow-wrap:anywhere]">
             {trip.title}
           </h2>
-          <p className="flex items-center gap-2 text-sm text-[#4A5A70]">
+          <p className="flex items-center gap-2 text-sm text-ink-secondary">
             <Calendar size={16} aria-hidden="true" className="shrink-0" />
             {dateRange}
           </p>
           <div className="flex items-start gap-2">
-            <MapPin size={16} aria-hidden="true" className="mt-[7px] shrink-0 text-[#4A5A70]" />
+            <MapPin size={16} aria-hidden="true" className="mt-[7px] shrink-0 text-ink-secondary" />
             <ul className="flex min-w-0 flex-wrap gap-1.5">
               {trip.destinations.map((destination) => (
                 <li
@@ -138,11 +138,11 @@ export function TripDetailPage({
               ))}
             </ul>
           </div>
-          <p className="whitespace-pre-line text-[15px] leading-[1.6] text-[#33445C] [overflow-wrap:anywhere] [text-wrap:pretty]">
+          <p className="whitespace-pre-line text-[15px] leading-[1.6] text-ink-secondary [overflow-wrap:anywhere] [text-wrap:pretty]">
             {trip.description}
           </p>
-          <hr className="border-t border-[#EEF2F7]" />
-          <h3 className="text-[13px] font-semibold text-[#4A5A70]">
+          <hr className="border-t border-app-border-soft" />
+          <h3 className="text-[13px] font-semibold text-ink-secondary">
             {es.attendees} ({trip.attendeeIds.length})
           </h3>
           {attendees.length > 0 ? (
@@ -150,7 +150,7 @@ export function TripDetailPage({
               {attendees.map((person, index) => (
                 <li
                   key={person.id}
-                  className="flex h-[34px] animate-fade-up-md items-center gap-2 rounded-full bg-[#F4F8FC] pl-1 pr-3 text-[13px]"
+                  className="flex h-[34px] animate-fade-up-md items-center gap-2 rounded-full bg-app-hover pl-1 pr-3 text-[13px]"
                   style={{ animationDelay: `${index * STAGGER_MS}ms` }}
                 >
                   <Avatar initials={person.initials} toneClass={person.toneClass} size={26} />

@@ -46,13 +46,13 @@ const COLUMNS: { key: SortKey; label: string; width: string }[] = [
 
 // Full class names so Tailwind can see them statically.
 const TIER_STYLES: Record<WinRateTier, string> = {
-  high: 'bg-success-bg text-[#245E43]',
-  medium: 'bg-warning-bg text-[#7A4F00]',
-  low: 'bg-error-bg text-[#8E2F57]',
+  high: 'bg-success-bg text-success-ink',
+  medium: 'bg-warning-bg text-warning-ink',
+  low: 'bg-error-bg text-error-ink',
 }
 
 // The row hover lives on the cells (a <tr> cannot have a radius); the first/last ones round the ends.
-const CELL = 'py-2.5 text-[15px] tabular-nums text-ink transition-colors duration-[250ms] group-hover:bg-[#F7FAFD]'
+const CELL = 'py-2.5 text-[15px] tabular-nums text-ink transition-colors duration-[250ms] group-hover:bg-app-hover'
 const FIRST_CELL = 'rounded-l-[18px] pl-3.5 pr-1'
 const MIDDLE_CELL = 'px-1 text-right'
 const LAST_CELL = 'rounded-r-[18px] pl-1 pr-3.5 text-right'
@@ -60,18 +60,18 @@ const LAST_CELL = 'rounded-r-[18px] pl-1 pr-3.5 text-right'
 export function FootballStatsPage({ isLoading, isEmpty, rows, sortKey, sortDir, onSort }: FootballStatsPageProps) {
   return (
     <section className="flex flex-col gap-6">
-      <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink dark:text-white">
+      <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
         {es.footballStats}
       </h2>
 
       {isLoading ? (
         <PageSpinner />
       ) : isEmpty ? (
-        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-white px-6 py-12 text-center text-ink-muted">
+        <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
           {es.statsEmpty}
         </p>
       ) : (
-        <div className="overflow-x-auto overflow-y-hidden rounded-[28px] border border-app-border bg-white p-2 shadow-[0_10px_30px_rgba(60,90,130,.06)]">
+        <div className="overflow-x-auto overflow-y-hidden rounded-[28px] border border-app-border bg-app-surface p-2 shadow-card">
           <table className="w-full min-w-[800px] table-fixed border-separate border-spacing-0">
             <colgroup>
               {COLUMNS.map((col) => (
@@ -89,7 +89,7 @@ export function FootballStatsPage({ isLoading, isEmpty, rows, sortKey, sortDir, 
                       scope="col"
                       aria-sort={isActive ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                       className={clsx(
-                        'bg-[#F4F8FC] py-0 text-xs font-bold uppercase tracking-[.04em]',
+                        'bg-app-hover py-0 text-xs font-bold uppercase tracking-[.04em]',
                         isFirst ? 'rounded-l-[20px] pl-3.5' : 'pl-1',
                         index === COLUMNS.length - 1 ? 'rounded-r-[20px] pr-3.5' : 'pr-1',
                       )}

@@ -1,7 +1,21 @@
 import defaultTheme from 'tailwindcss/defaultTheme'
 import plugin from 'tailwindcss/plugin'
 
-import { palette, paletteCssVariables } from './src/theme/palette.js'
+import {
+  darkPalette,
+  darkVars,
+  lightVars,
+  palette,
+  paletteCssVariables,
+  themeChannelVariables,
+  themeColors,
+} from './src/theme/palette.js'
+
+// Every color resolves to a CSS variable defined for :root and .dark (see the plugin below).
+const c = themeColors(palette)
+
+// Shadow built from the theme's shadow color and strength (see lightVars / darkVars in the palette).
+const shade = (offset, alpha, k = '--shadow-k') => `${offset} rgb(var(--shadow-rgb) / calc(${alpha} * var(${k})))`
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -13,41 +27,61 @@ export default {
         // Legacy keys, remapped to the new palette (issue #14).
         // Deprecated: migrate to the semantic keys below while redesigning each page.
         argentina: {
-          celeste: palette.primary[400],
-          celesteDark: palette.primary[500],
+          celeste: c.primary[400],
+          celesteDark: c.primary[500],
           white: '#FFFFFF',
-          gold: palette.podium.gold.DEFAULT,
-          navy: palette.text,
-          navyDeep: palette.primary[900],
+          gold: c.podium.gold.DEFAULT,
+          navy: c.text,
+          navyDeep: c.primary[900],
           black: '#000000',
         },
         app: {
-          bg: palette.bg,
-          surface: palette.surface,
-          'surface-muted': palette.surfaceMuted,
-          border: palette.border,
-          'border-strong': palette.borderStrong,
-          'border-soft': palette.borderSoft,
-          hover: palette.hover,
-          chip: palette.chip,
-          field: palette.field,
-          pill: palette.pill,
-          'border-hover': palette.borderHover,
+          bg: c.bg,
+          surface: c.surface,
+          'surface-muted': c.surfaceMuted,
+          border: c.border,
+          'border-strong': c.borderStrong,
+          'border-soft': c.borderSoft,
+          hover: c.hover,
+          chip: c.chip,
+          field: c.field,
+          pill: c.pill,
+          'border-hover': c.borderHover,
         },
         ink: {
-          DEFAULT: palette.text,
-          secondary: palette.textSecondary,
-          muted: palette.textMuted,
-          disabled: palette.textDisabled,
-          label: palette.textLabel,
+          DEFAULT: c.text,
+          secondary: c.textSecondary,
+          muted: c.textMuted,
+          disabled: c.textDisabled,
+          label: c.textLabel,
+          hover: c.textHover,
         },
-        primary: palette.primary,
-        event: palette.event,
-        avatar: palette.avatar,
-        success: palette.success,
-        warning: palette.warning,
-        error: palette.error,
-        podium: palette.podium,
+        primary: c.primary,
+        event: c.event,
+        avatar: c.avatar,
+        success: c.success,
+        warning: c.warning,
+        error: c.error,
+        highlight: c.highlight,
+        pitch: c.pitch,
+        panel: c.panel,
+        podium: c.podium,
+      },
+      boxShadow: {
+        // Theme-aware shadows (issue #24). Light values are the original blue-tinted ones.
+        xs: shade('0 2px 8px', '.05'),
+        nav: shade('0 2px 10px', '.12'),
+        chip: shade('0 4px 12px', '.12'),
+        'card-sm': shade('0 6px 20px', '.06'),
+        'card-md': shade('0 8px 24px', '.06'),
+        card: shade('0 10px 30px', '.06'),
+        header: shade('0 10px 30px', '.08'),
+        hover: shade('0 16px 34px', '.12'),
+        lift: shade('0 18px 38px', '.14'),
+        pop: shade('0 18px 40px', '.16'),
+        'pop-lg': shade('0 18px 40px', '.18'),
+        modal: shade('0 30px 70px', '.14'),
+        'modal-lg': shade('0 30px 80px', '.28', '--shadow-k-lg'),
       },
       fontFamily: {
         sans: ['"DM Sans"', ...defaultTheme.fontFamily.sans],
@@ -151,7 +185,10 @@ export default {
   },
   plugins: [
     plugin(({ addBase }) => {
-      addBase({ ':root': paletteCssVariables() })
+      addBase({
+        ':root': { ...themeChannelVariables(palette, lightVars), ...paletteCssVariables(palette) },
+        '.dark': { ...themeChannelVariables(darkPalette, darkVars), ...paletteCssVariables(darkPalette) },
+      })
     }),
   ],
 }

@@ -9,6 +9,7 @@ export type LoginPageProps = {
   /** Real Google Identity button when a client id is configured; otherwise a mock (dev) button. */
   showGoogleButton: boolean
   googleButtonWidth: number
+  googleButtonTheme: 'outline' | 'filled_black'
   isLoggingIn: boolean
   error: string | null
   onGoogleCredential: (token: string) => void
@@ -51,6 +52,7 @@ function LoggingInLabel() {
 export function LoginPage({
   showGoogleButton,
   googleButtonWidth,
+  googleButtonTheme,
   isLoggingIn,
   error,
   onGoogleCredential,
@@ -60,7 +62,7 @@ export function LoginPage({
   return (
     <div className="login-backdrop flex min-h-screen animate-fade-in flex-col text-ink">
       <main className="flex flex-1 items-center justify-center p-4">
-        <div className="flex w-full max-w-[400px] animate-modal-in flex-col items-center gap-[26px] rounded-[36px] border border-white bg-white/85 px-8 pb-8 pt-10 text-center shadow-[0_30px_70px_rgba(60,90,130,.14)] backdrop-blur-lg">
+        <div className="flex w-full max-w-[400px] animate-modal-in flex-col items-center gap-[26px] rounded-[36px] border border-app-surface bg-app-surface/85 px-8 pb-8 pt-10 text-center shadow-modal backdrop-blur-lg">
           <h1 className="sr-only">{es.loginTitle}</h1>
           <BrandLogo size="lg" markClassName="animate-pop" />
 
@@ -71,7 +73,7 @@ export function LoginPage({
                   if (credentialResponse.credential) onGoogleCredential(credentialResponse.credential)
                 }}
                 onError={onGoogleError}
-                theme="outline"
+                theme={googleButtonTheme}
                 size="large"
                 shape="pill"
                 text="signin_with"
@@ -80,7 +82,7 @@ export function LoginPage({
                 width={googleButtonWidth}
               />
               {isLoggingIn ? (
-                <div className="absolute inset-0 flex items-center justify-center gap-3 rounded-full bg-white/90 text-[15px] font-semibold">
+                <div className="absolute inset-0 flex items-center justify-center gap-3 rounded-full bg-app-surface/90 text-[15px] font-semibold">
                   <LoggingInLabel />
                 </div>
               ) : null}
@@ -90,7 +92,7 @@ export function LoginPage({
               type="button"
               onClick={onMockLogin}
               disabled={isLoggingIn}
-              className="flex h-[52px] w-full items-center justify-center gap-3 rounded-full border-[1.5px] border-[#E1E9F3] bg-white text-[15px] font-semibold text-ink shadow-[0_6px_18px_rgba(60,90,130,.08)] transition-all duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 hover:border-[#CFDDEC] hover:shadow-[0_12px_26px_rgba(60,90,130,.14)] active:scale-[.98] disabled:cursor-wait disabled:hover:translate-y-0"
+              className="flex h-[52px] w-full items-center justify-center gap-3 rounded-full border-[1.5px] border-app-pill bg-app-surface text-[15px] font-semibold text-ink shadow-card-sm transition-all duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 hover:border-app-field hover:shadow-lift active:scale-[.98] disabled:cursor-wait disabled:hover:translate-y-0"
             >
               {isLoggingIn ? (
                 <LoggingInLabel />
