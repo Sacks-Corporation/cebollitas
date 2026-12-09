@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Pencil } from 'lucide-react'
 import clsx from 'clsx'
 
 import { es } from '../../i18n/es'
@@ -23,6 +23,7 @@ export type ProfilePageProps = {
   name: string
   email: string
   nickname: string | null
+  photoId: string | null
   initials: string
   toneClass: string
   roles: RoleCode[]
@@ -34,6 +35,7 @@ export type ProfilePageProps = {
   isEventsOpen: boolean
   onToggleEvents: () => void
   onOpenEvent: (event: Event) => void
+  onEditProfile: () => void
 }
 
 const SURFACE = 'rounded-[28px] border border-app-border bg-app-surface shadow-card-sm'
@@ -44,6 +46,7 @@ export function ProfilePage({
   name,
   email,
   nickname,
+  photoId,
   initials,
   toneClass,
   roles,
@@ -55,6 +58,7 @@ export function ProfilePage({
   isEventsOpen,
   onToggleEvents,
   onOpenEvent,
+  onEditProfile,
 }: ProfilePageProps) {
   if (isLoading) {
     return <PageSpinner />
@@ -75,8 +79,7 @@ export function ProfilePage({
       <header
         className={`${SURFACE} flex animate-fade-up flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-7`}
       >
-        {/* TODO(fotos): show the profile photo here when `photoId` is available. */}
-        <Avatar initials={initials} toneClass={toneClass} size={80} />
+        <Avatar initials={initials} toneClass={toneClass} size={80} imageUrl={photoId} />
         <div className="flex min-w-0 flex-col gap-2">
           <h2 className="break-words font-display text-[28px] font-semibold leading-tight tracking-[-.02em] text-ink sm:text-[34px]">
             {name}
@@ -95,6 +98,14 @@ export function ProfilePage({
             </ul>
           ) : null}
         </div>
+        <button
+          type="button"
+          onClick={onEditProfile}
+          className="inline-flex min-h-10 shrink-0 items-center gap-2 self-end rounded-full border border-app-border-strong bg-app-surface px-4 text-sm font-semibold text-ink-secondary transition-colors hover:bg-app-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 sm:ml-auto sm:self-center"
+        >
+          <Pencil size={15} aria-hidden="true" />
+          {es.profileEdit}
+        </button>
       </header>
 
       <ul aria-label={es.profileStats} className="grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -7,6 +7,12 @@ export const ALLOWED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 export const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 export const CLOUDINARY_FOLDER = 'cebollitas/monthly-events';
 export const TRIPS_FOLDER = 'cebollitas/trips';
+const PROFILE_IMAGE_TYPES: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+};
 
 export interface UploadedImage {
   originalname?: string;
@@ -46,6 +52,19 @@ export class ImageService {
     const secureUrl = result?.secure_url;
     if (!secureUrl) throw httpError(502, 'Respuesta inesperada del almacenamiento remoto.');
     return secureUrl;
+  }
+
+  saveProfileImage(upload: UploadedImage): string {
+    if (!upload.originalname) throw httpError(400, 'Falta el nombre del archivo.');
+
+    const extension = upload.originalname.split('.').pop()!.toLowerCase();
+    if (!ALLOWED_EXTENSIONS.has(extension)) {
+      throw httpError(400, `Formato no permitido. Usá: ${[...ALLOWED_EXTENSIONS].sort().join(', ')}.`);
+    }
+
+    if (upload.buffer.length > MAX_SIZE_BYTES) throw httpError(400, 'La imagen excede el tamaño máximo (5 MB).');
+
+    return `data:${PROFILE_IMAGE_TYPES[extension]};base64,${upload.buffer.toString('base64')}`;
   }
 
   private upload(content: Buffer, folder: string): Promise<UploadApiResponse | undefined> {

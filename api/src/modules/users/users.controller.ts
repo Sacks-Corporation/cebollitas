@@ -1,8 +1,11 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Put, UploadedFiles } from '@nestjs/common';
 import { CurrentUser, CurrentUserData } from '../../common/auth/current-user';
 import { Authenticated } from '../../common/auth/guards';
+import { AcceptUploads } from '../../common/upload';
+import { toPydanticErrors, validationError } from '../../common/validation/request-validation';
+import { ImageService } from '../../core/image.service';
 import { DataStoreService } from '../../persistence/data-store.service';
-import { serializeUser } from './users.schemas';
+import { ProfileUpdate, serializeUser } from './users.schemas';
 import { UsersService } from './users.service';
 
 @Controller('api')
@@ -10,6 +13,7 @@ export class UsersController {
   constructor(
     private readonly store: DataStoreService,
     private readonly users: UsersService,
+    private readonly images: ImageService,
   ) {}
 
   @Get('users')
@@ -22,6 +26,34 @@ export class UsersController {
   @Authenticated()
   getMe(@CurrentUser() currentUser: CurrentUserData) {
     return this.users.getMe(currentUser);
+  }
+
+  @Put('users/me')
+  @HttpCode(200)
+  @Authenticated()
+  @AcceptUploads()
+  async updateMe(
+    @CurrentUser() currentUser: CurrentUserData,
+    @Body() body: Record<string, unknown>,
+    @UploadedFiles() files: Express.Multer.File[],
+  ) {
+    const bodyFields = body && typeof body === 'object' ? body : {};
+    let profile = bodyFields;
+    if (typeof bodyFields.profile === 'string') {
+      try {
+        profile = JSON.parse(bodyFields.profile) as Record<string, unknown>;
+      } catch {
+        throw validationError([
+          { type: 'json_invalid', loc: ['body', 'profile'], msg: 'Invalid JSON', input: bodyFields.profile },
+        ]);
+      }
+    }
+    const parsed = ProfileUpdate.safeParse(profile);
+    if (!parsed.success) throw validationError(toPydanticErrors(parsed.error.issues, 'body'));
+
+    const file = (files ?? []).find((item) => item.fieldname === 'file');
+    const photoId = parsed.data.removePhoto === 'true' ? null : file ? this.images.saveProfileImage(file) : undefined;
+    return this.users.updateMe(currentUser, parsed.data.nickname, photoId);
   }
 
   @Get('users/events')

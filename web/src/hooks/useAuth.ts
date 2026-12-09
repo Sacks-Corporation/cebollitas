@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { api } from '../services/api'
 import { qk } from './queryKeys'
@@ -22,5 +22,30 @@ export function useMe(enabled: boolean) {
     queryFn: () => api.get<MeResponse>('/api/users/me').then((res) => res.data),
     enabled,
     staleTime: 5 * 60 * 1000,
+  })
+}
+
+export type UpdateProfileInput = {
+  nickname: string | null
+  photo?: File
+  removePhoto: boolean
+}
+
+export function useUpdateMyProfile() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ nickname, photo, removePhoto }: UpdateProfileInput) => {
+      const formData = new FormData()
+      formData.append('profile', JSON.stringify({ nickname, removePhoto: String(removePhoto) }))
+      if (photo) formData.append('file', photo)
+      const { data } = await api.put<MeResponse>('/api/users/me', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      return data
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(qk.me, data)
+    },
   })
 }

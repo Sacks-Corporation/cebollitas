@@ -167,6 +167,59 @@ describe("UsersService.getMyEvents", () => {
   });
 });
 
+describe("UsersService.updateMe", () => {
+  it("stores nullable profile fields and persists the image on the current user", async () => {
+    const storedUsers = [
+      {
+        id: "u1",
+        name: "User One",
+        email: "u1@x.com",
+        roles: ["CEBOLLITAS"],
+        nickname: "Uno",
+        photoId: "old-photo",
+      },
+    ];
+    const write = jest.fn();
+    const store = {
+      getAllowedUsers: async () => storedUsers,
+      allowedUsersRepo: { write },
+      eventsRepo: { read: async () => [] },
+    };
+    const rankings = { getRankings: async () => [] } as unknown as RankingsService;
+    const service = new UsersService(
+      store as unknown as DataStoreService,
+      rankings,
+      new EventsService(store as unknown as DataStoreService),
+    );
+
+    await service.updateMe(identity, null, null);
+
+    expect(storedUsers[0]).toMatchObject({ nickname: null, photoId: null });
+    expect(write).toHaveBeenCalledWith(storedUsers);
+  });
+
+  it("keeps the existing image when only the nickname is updated", async () => {
+    const storedUsers = [
+      { id: "u1", name: "User One", email: "u1@x.com", roles: [], photoId: "photo" },
+    ];
+    const store = {
+      getAllowedUsers: async () => storedUsers,
+      allowedUsersRepo: { write: jest.fn() },
+      eventsRepo: { read: async () => [] },
+    };
+    const rankings = { getRankings: async () => [] } as unknown as RankingsService;
+    const service = new UsersService(
+      store as unknown as DataStoreService,
+      rankings,
+      new EventsService(store as unknown as DataStoreService),
+    );
+
+    await service.updateMe(identity, "  Alias  ", undefined);
+
+    expect(storedUsers[0]).toMatchObject({ nickname: "Alias", photoId: "photo" });
+  });
+});
+
 describe("DataStoreService.getAllowedUsers", () => {
   it("backfills nickname and photoId with null and persists the fix", async () => {
     const previous = process.env.DATA_DIR;

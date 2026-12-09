@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CurrentUserData } from '../../common/auth/current-user';
 import { DataStoreService, Dict } from '../../persistence/data-store.service';
+import { httpError } from '../../common/http-errors';
 import { serializeEvent } from '../events/events.schemas';
 import { EventsService } from '../events/events.service';
 import { RankingsService } from '../rankings/rankings.service';
@@ -36,6 +37,17 @@ export class UsersService {
       organizations: await this.events.countOrganizedBy(user.id),
     };
     return serializeUserProfile(user, info);
+  }
+
+  async updateMe(currentUser: CurrentUserData, nickname: string | null, photoId: string | null | undefined) {
+    const users = await this.store.getAllowedUsers();
+    const user = users.find((item) => item.id === currentUser.id);
+    if (!user) throw httpError(404, 'Usuario no encontrado.');
+
+    user.nickname = nickname?.trim() || null;
+    if (photoId !== undefined) user.photoId = photoId;
+    await this.store.allowedUsersRepo.write(users);
+    return this.getMe(currentUser);
   }
 
   /** Events the caller organized, newest first. */

@@ -1,5 +1,14 @@
 import { list, opt } from '../../common/serialize';
+import { pyLiteral, pyModel, pyStr } from '../../common/validation/py-schema';
 import { Dict } from '../../persistence/data-store.service';
+
+export const ProfileUpdate = pyModel(
+  {
+    nickname: pyStr({ maxLength: 50, nullable: true }),
+    removePhoto: pyLiteral(['true', 'false'], { default: 'false' }),
+  },
+  { name: 'ProfileUpdate' },
+);
 
 /** `User` response model. */
 export function serializeUser(user: Dict) {
