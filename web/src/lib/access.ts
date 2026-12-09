@@ -6,7 +6,7 @@ export type LabelKey =
   | 'eventsAll'
   | 'monthlyEvent'
   | 'trips'
-  | 'admin'
+  | 'profile'
   | 'football'
   | 'footballStats'
   | 'footballMatches'
@@ -59,7 +59,8 @@ export const NAV: NavNode[] = [
   { to: '/rankings', labelKey: 'rankings', roles: ['CEBOLLITAS'] },
   { labelKey: 'events', children: eventsChildren },
   { labelKey: 'football', children: footballChildren },
-  { to: '/admin', labelKey: 'admin', roles: ['ADMIN'] },
+  // Open to every authenticated user; keep it LAST (firstAccessibleRoute picks the first match).
+  { to: '/profile', labelKey: 'profile', roles: [] },
 ]
 
 // Old Spanish URLs kept alive as redirects so bookmarks and shared links from
@@ -71,6 +72,7 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   '/football/partidos': '/football/matches',
   '/football/mundiales': '/football/world-cups',
   '/football/partidos-cebollitas': '/football/cebollitas-matches',
+  '/admin': '/profile',
 }
 
 // Flat list of every route, derived from NAV (groups expanded). Used by route

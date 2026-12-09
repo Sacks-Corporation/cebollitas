@@ -13,6 +13,28 @@ export type User = {
   roles: RoleCode[]
 }
 
+export type UserProfileInfo = {
+  /** null when the user is not ranked. */
+  rank: number | null
+  totalRanked: number
+  points: number
+  attendance: number
+  absences: number
+  organizations: number
+}
+
+export type UserProfile = {
+  id: string
+  fullName: string
+  email: string
+  photoId: string | null
+  nickname: string | null
+  roles: RoleCode[]
+  info: UserProfileInfo
+}
+
+export type MeResponse = { user: UserProfile }
+
 export type EventType = 'regular' | 'extended' | 'monthly_event' | 'trip' | 'sports_bonus'
 
 export type MatchResult = 'win' | 'loss' | 'draw'

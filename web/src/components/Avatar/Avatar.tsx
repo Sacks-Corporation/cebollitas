@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 
-export type AvatarSize = 26 | 28 | 30 | 32 | 38
+export type AvatarSize = 26 | 28 | 30 | 32 | 38 | 80
 
 export type AvatarProps = {
   initials: string
@@ -17,6 +17,7 @@ const SIZES: Record<AvatarSize, string> = {
   30: 'h-[30px] w-[30px] rounded-full text-[11px]',
   32: 'h-8 w-8 rounded-[12px] text-[11.5px]',
   38: 'h-[38px] w-[38px] rounded-[14px] text-[13px]',
+  80: 'h-20 w-20 rounded-[26px] font-display text-[28px] sm:h-24 sm:w-24 sm:rounded-[30px] sm:text-[34px]',
 }
 
 /** Avatar with initials. Decorative: the name is always rendered next to it. */
