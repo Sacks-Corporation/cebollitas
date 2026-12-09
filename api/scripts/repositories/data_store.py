@@ -98,6 +98,11 @@ def get_allowed_users() -> list[dict]:
         if not user.get("roles"):
             user["roles"] = [DEFAULT_ROLE]
             changed = True
+        # Profile fields added later: default to None so every record has the same shape.
+        for field in ("nickname", "photoId"):
+            if field not in user:
+                user[field] = None
+                changed = True
     if changed:
         allowed_users_repo.write(users)
     return users

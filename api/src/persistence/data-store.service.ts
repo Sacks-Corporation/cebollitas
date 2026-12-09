@@ -76,7 +76,7 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
     return this.repos.votes;
   }
 
-  /** Allowed users, backfilling a missing `id` or `roles` (and persisting the fix). */
+  /** Allowed users, backfilling a missing `id`, `roles`, `nickname` or `photoId` (and persisting the fix). */
   async getAllowedUsers(): Promise<Dict[]> {
     const users = await this.allowedUsersRepo.read();
     let changed = false;
@@ -88,6 +88,13 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
       if (!user.roles || user.roles.length === 0) {
         user.roles = [DEFAULT_ROLE];
         changed = true;
+      }
+      // Profile fields added later: default to null so every record has the same shape.
+      for (const field of ['nickname', 'photoId'] as const) {
+        if (user[field] === undefined) {
+          user[field] = null;
+          changed = true;
+        }
       }
     }
     if (changed) await this.allowedUsersRepo.write(users);
