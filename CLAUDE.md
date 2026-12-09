@@ -12,6 +12,7 @@ All code, comments, docs, and commits are in English. All user-facing UI copy is
   - Convention: each page/component is a folder `Name/` with `Name.container.tsx` (logic), `Name.tsx` (presentational JSX) and `index.tsx` (`export { NameContainer as Name }`). Flat files are migrated when touched. Examples: `pages/LoginPage/`, `components/BrandLogo/`.
 - Frontend design tokens (palette → Tailwind keys + `:root` CSS vars): `/web/src/theme/palette.js`. Light (`palette`) and dark (`darkPalette`) token sets share one shape; Tailwind colors/shadows are CSS variables switched by `.dark` on `<html>`, so never hardcode hex/`bg-white` in components. Legacy `argentina-*` color keys are deprecated aliases.
 - Frontend work (redesign issues, UI tasks): delegate to the `frontend-developer` subagent (`.claude/agents/frontend-developer.md`).
+- Backend work (new endpoints, collections, business rules, API issues): delegate to the `api-developer` subagent (`.claude/agents/api-developer.md`).
 - Backend feature modules (controller + service + schemas): `/api/src/modules`
 - Backend shared services (roles, votes, images, scoring): `/api/src/core`
 - Backend cross-cutting code (auth guards, validation, Python-compat helpers): `/api/src/common`
