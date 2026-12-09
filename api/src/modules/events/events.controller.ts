@@ -5,7 +5,7 @@ import { CurrentUser, CurrentUserData } from '../../common/auth/current-user';
 import { AdminOnly, Authenticated } from '../../common/auth/guards';
 import { httpError } from '../../common/http-errors';
 import { sendNoContent } from '../../common/no-content';
-import { isoMonth, pySorted, pyUtcNowIso } from '../../common/py-compat';
+import { isoMonth, pyUtcNowIso } from '../../common/py-compat';
 import { opt, serializeDate } from '../../common/serialize';
 import { pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams, VQuery } from '../../common/validation/request-validation';
@@ -21,6 +21,7 @@ import {
   MIN_EVENT_ATTENDEES,
   serializeEvent,
 } from './events.schemas';
+import { sortEventsNewestFirst } from './events.service';
 
 const EventIdParam = { event_id: pyStr() };
 
@@ -39,8 +40,7 @@ export class EventsController {
     if (query.month) events = events.filter((event) => isoMonth(event.date) === query.month);
     if (query.type) events = events.filter((event) => event.eventType === query.type);
     if (query.attendeeId) events = events.filter((event) => (event.attendeeIds ?? []).includes(query.attendeeId));
-    events = pySorted(events, (event) => [event.date, event.createdAt ?? ''], true);
-    return events.map(serializeEvent);
+    return sortEventsNewestFirst(events).map(serializeEvent);
   }
 
   @Post()
