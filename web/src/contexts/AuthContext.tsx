@@ -38,15 +38,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isAdmin = Boolean(adminQuery.data?.isAdmin)
 
   // Keep the user in sync with the backend (roles can be added/changed
-  // server-side) without forcing a re-login. The fresh copy from /api/me wins
-  // over the one persisted at login time; localStorage is updated as a cache.
+  // server-side) without forcing a re-login. The fresh copy from /api/users/me
+  // wins over the one persisted at login time; localStorage is updated as a cache.
   const meQuery = useMe(Boolean(token))
-  const user = meQuery.data ?? storedUser
-  useEffect(() => {
-    if (meQuery.data) {
-      localStorage.setItem(USER_KEY, JSON.stringify(meQuery.data))
-    }
+  const freshUser = useMemo<User | null>(() => {
+    const profile = meQuery.data?.user
+    return profile ? { id: profile.id, name: profile.fullName, email: profile.email, roles: profile.roles } : null
   }, [meQuery.data])
+  const user = freshUser ?? storedUser
+  useEffect(() => {
+    if (freshUser) {
+      localStorage.setItem(USER_KEY, JSON.stringify(freshUser))
+    }
+  }, [freshUser])
   // Loading only while we have a token but haven't received the admin verdict yet.
   // Without a token there's nothing to wait for — isAdmin is just false.
   const isAdminLoading = Boolean(token) && adminQuery.isLoading

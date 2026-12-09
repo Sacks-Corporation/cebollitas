@@ -19,6 +19,14 @@ export function useEvents(filters: EventsFilters = {}) {
   })
 }
 
+// Events the authenticated user organized, newest first.
+export function useMyEvents() {
+  return useQuery({
+    queryKey: qk.myEvents,
+    queryFn: () => api.get<Event[]>('/api/users/events').then((res) => res.data),
+  })
+}
+
 export function useEventDetail(eventId: string | null | undefined) {
   return useQuery({
     queryKey: qk.events.detail(eventId ?? ''),
@@ -36,6 +44,8 @@ export function useCreateEvent() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
       void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      // Profile stats and "my events" depend on the same data.
+      void queryClient.invalidateQueries({ queryKey: qk.me })
     },
   })
 }
@@ -49,6 +59,8 @@ export function useUpdateEvent() {
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
       void queryClient.invalidateQueries({ queryKey: qk.events.detail(variables.id) })
       void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      // Profile stats and "my events" depend on the same data.
+      void queryClient.invalidateQueries({ queryKey: qk.me })
     },
   })
 }
@@ -61,6 +73,8 @@ export function useDeleteEvent() {
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
       void queryClient.invalidateQueries({ queryKey: qk.monthlyEvents.all })
       void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      // Profile stats and "my events" depend on the same data.
+      void queryClient.invalidateQueries({ queryKey: qk.me })
     },
   })
 }

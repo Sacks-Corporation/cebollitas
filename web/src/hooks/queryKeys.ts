@@ -12,6 +12,7 @@ export type TripsFilters = {
 export const qk = {
   users: ['users'] as const,
   me: ['me'] as const,
+  myEvents: ['me', 'events'] as const,
   matches: ['matches'] as const,
   matchStats: ['matches', 'stats'] as const,
   matchWorldCups: ['matches', 'world-cups'] as const,
