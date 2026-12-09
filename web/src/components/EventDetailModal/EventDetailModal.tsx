@@ -1,10 +1,10 @@
 import { X } from 'lucide-react'
 
-import { es } from '../../../i18n/es'
-import type { AvatarMember } from '../../../lib/avatars'
-import { Avatar } from '../../../components/Avatar'
-import { Modal } from '../../../components/Modal'
-import { PageSpinner } from '../../../components/Spinner'
+import { es } from '../../i18n/es'
+import type { AvatarMember } from '../../lib/avatars'
+import { Avatar } from '../Avatar'
+import { Modal } from '../Modal'
+import { PageSpinner } from '../Spinner'
 
 export type EventDetailView = {
   title: string

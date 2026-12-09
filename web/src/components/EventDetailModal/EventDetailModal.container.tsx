@@ -1,11 +1,11 @@
 import { useId, useMemo } from 'react'
 
-import { es } from '../../../i18n/es'
-import { useEventDetail } from '../../../hooks/useEvents'
-import { useModalClose } from '../../../hooks/useModalClose'
-import { buildMemberMap, memberFor } from '../../../lib/avatars'
-import { EVENT_TYPE_STYLES } from '../../../lib/eventTypes'
-import type { User } from '../../../types'
+import { es } from '../../i18n/es'
+import { useEventDetail } from '../../hooks/useEvents'
+import { useModalClose } from '../../hooks/useModalClose'
+import { buildMemberMap, memberFor } from '../../lib/avatars'
+import { EVENT_TYPE_STYLES } from '../../lib/eventTypes'
+import type { User } from '../../types'
 import { EventDetailModal, type EventDetailView } from './EventDetailModal'
 
 type Props = {

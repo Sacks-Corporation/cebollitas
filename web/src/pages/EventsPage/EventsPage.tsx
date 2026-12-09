@@ -6,7 +6,7 @@ import type { Event } from '../../types'
 import { Button } from '../../components/Button'
 import { FilterSelect, type FilterOption } from '../../components/FilterSelect'
 import { PageSpinner } from '../../components/Spinner'
-import { EventCard, type EventListItem } from './EventCard'
+import { EventCard, type EventListItem } from '../../components/EventCard'
 
 export type FilterView = {
   key: string

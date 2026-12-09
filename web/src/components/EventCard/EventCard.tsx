@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import clsx from 'clsx'
 import { Pencil, Trash2 } from 'lucide-react'
 
-import type { AvatarMember } from '../../../lib/avatars'
-import { AvatarStack } from '../../../components/AvatarStack'
+import type { AvatarMember } from '../../lib/avatars'
+import { AvatarStack } from '../AvatarStack'
 
 export type EventCardProps = {
   title: string

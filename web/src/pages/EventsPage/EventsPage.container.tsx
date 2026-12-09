@@ -12,8 +12,8 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { MonthlyEventDetailModal } from '../../components/MonthlyEventDetailModal'
 import { MonthlyVoteModal } from '../../components/MonthlyVoteModal'
 import { EventsPage, type EventRow, type FilterView } from './EventsPage'
-import type { EventListItem } from './EventCard'
-import { EventDetailModal } from './EventDetailModal'
+import type { EventListItem } from '../../components/EventCard'
+import { EventDetailModal } from '../../components/EventDetailModal'
 import { EventModal } from './EventModal'
 
 // Only these types can be edited through EventModal. Editing a monthly event

@@ -1,7 +1,7 @@
-import { es } from '../../../i18n/es'
-import { memberFor, type AvatarMember } from '../../../lib/avatars'
-import { EVENT_TYPE_STYLES } from '../../../lib/eventTypes'
-import type { Event, Trip } from '../../../types'
+import { es } from '../../i18n/es'
+import { memberFor, type AvatarMember } from '../../lib/avatars'
+import { EVENT_TYPE_STYLES } from '../../lib/eventTypes'
+import type { Event, Trip } from '../../types'
 import { EventCard } from './EventCard'
 
 export type EventListItem = { kind: 'event'; data: Event } | { kind: 'trip'; data: Trip }
