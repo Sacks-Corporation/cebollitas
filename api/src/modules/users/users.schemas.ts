@@ -15,3 +15,35 @@ export function serializeRole(role: Dict) {
 export function serializeUserRef(user: Dict) {
   return { id: user.id, name: user.name };
 }
+
+/** Ranking/organizer stats shown in the profile. */
+export interface UserProfileInfo {
+  rank: number | null;
+  totalRanked: number;
+  points: number;
+  attendance: number;
+  absences: number;
+  organizations: number;
+}
+
+/** `GET /api/users/me` response model. */
+export function serializeUserProfile(user: Dict, info: UserProfileInfo) {
+  return {
+    user: {
+      id: user.id,
+      fullName: user.name,
+      email: user.email,
+      photoId: opt(user.photoId),
+      nickname: opt(user.nickname),
+      roles: list(user.roles),
+      info: {
+        rank: info.rank,
+        totalRanked: info.totalRanked,
+        points: info.points,
+        attendance: info.attendance,
+        absences: info.absences,
+        organizations: info.organizations,
+      },
+    },
+  };
+}

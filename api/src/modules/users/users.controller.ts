@@ -3,10 +3,14 @@ import { CurrentUser, CurrentUserData } from '../../common/auth/current-user';
 import { Authenticated } from '../../common/auth/guards';
 import { DataStoreService } from '../../persistence/data-store.service';
 import { serializeUser } from './users.schemas';
+import { UsersService } from './users.service';
 
 @Controller('api')
 export class UsersController {
-  constructor(private readonly store: DataStoreService) {}
+  constructor(
+    private readonly store: DataStoreService,
+    private readonly users: UsersService,
+  ) {}
 
   @Get('users')
   @Authenticated()
@@ -14,12 +18,15 @@ export class UsersController {
     return (await this.store.getAllowedUsers()).map(serializeUser);
   }
 
-  @Get('me')
+  @Get('users/me')
   @Authenticated()
-  async me(@CurrentUser() currentUser: CurrentUserData) {
-    // The JWT identity only carries id/email/name, so resolve the stored user to
-    // include roles. Fall back to the token identity if not found.
-    const stored = (await this.store.getAllowedUsers()).find((user) => user.id === currentUser.id);
-    return serializeUser(stored ?? currentUser);
+  getMe(@CurrentUser() currentUser: CurrentUserData) {
+    return this.users.getMe(currentUser);
+  }
+
+  @Get('users/events')
+  @Authenticated()
+  getMyEvents(@CurrentUser() currentUser: CurrentUserData) {
+    return this.users.getMyEvents(currentUser);
   }
 }
