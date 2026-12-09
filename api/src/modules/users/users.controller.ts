@@ -53,7 +53,8 @@ export class UsersController {
 
     const file = (files ?? []).find((item) => item.fieldname === 'file');
     const photoId = parsed.data.removePhoto === 'true' ? null : file ? this.images.saveProfileImage(file) : undefined;
-    return this.users.updateMe(currentUser, parsed.data.nickname, photoId);
+    const nickname = parsed.data.nicknameProvided === 'true' ? parsed.data.nickname : undefined;
+    return this.users.updateMe(currentUser, nickname, photoId);
   }
 
   @Get('users/events')

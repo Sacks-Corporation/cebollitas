@@ -1,4 +1,5 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Mutex } from 'async-mutex';
 import { randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import * as path from 'node:path';
@@ -9,6 +10,7 @@ import { Repository } from './repository';
 
 /** Role granted to every allowed user that has no explicit roles yet. */
 export const DEFAULT_ROLE = 'CEBOLLITAS';
+const ALLOWED_USERS_LOCK = new Mutex();
 
 export const COLLECTIONS = [
   'allowed_users',
@@ -78,6 +80,26 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
 
   /** Allowed users, backfilling a missing `id`, `roles`, `nickname` or `photoId` (and persisting the fix). */
   async getAllowedUsers(): Promise<Dict[]> {
+    return ALLOWED_USERS_LOCK.runExclusive(() => this.getAllowedUsersUnlocked());
+  }
+
+  async updateAllowedUser(
+    id: string,
+    updates: { nickname?: string | null; photoId?: string | null },
+  ): Promise<Dict | null> {
+    return ALLOWED_USERS_LOCK.runExclusive(async () => {
+      const users = await this.getAllowedUsersUnlocked();
+      const user = users.find((item) => item.id === id);
+      if (!user) return null;
+
+      if ('nickname' in updates) user.nickname = updates.nickname;
+      if ('photoId' in updates) user.photoId = updates.photoId;
+      if (Object.keys(updates).length > 0) await this.allowedUsersRepo.write(users);
+      return user;
+    });
+  }
+
+  private async getAllowedUsersUnlocked(): Promise<Dict[]> {
     const users = await this.allowedUsersRepo.read();
     let changed = false;
     for (const user of users) {

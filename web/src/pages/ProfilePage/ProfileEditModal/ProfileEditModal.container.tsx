@@ -47,7 +47,8 @@ export function ProfileEditModalContainer({ nickname, photoId, onClose }: Profil
 
     try {
       await updateProfile.mutateAsync({
-        nickname: nicknameValue.trim() || null,
+        nickname:
+          (nicknameValue.trim() || '') === (nickname ?? '') ? undefined : nicknameValue.trim() || null,
         photo,
         removePhoto,
       })

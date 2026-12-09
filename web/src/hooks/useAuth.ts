@@ -26,7 +26,7 @@ export function useMe(enabled: boolean) {
 }
 
 export type UpdateProfileInput = {
-  nickname: string | null
+  nickname?: string | null
   photo?: File
   removePhoto: boolean
 }
@@ -37,7 +37,10 @@ export function useUpdateMyProfile() {
   return useMutation({
     mutationFn: async ({ nickname, photo, removePhoto }: UpdateProfileInput) => {
       const formData = new FormData()
-      formData.append('profile', JSON.stringify({ nickname, removePhoto: String(removePhoto) }))
+      formData.append(
+        'profile',
+        JSON.stringify({ ...(nickname !== undefined ? { nickname } : {}), removePhoto: String(removePhoto) }),
+      )
       if (photo) formData.append('file', photo)
       const { data } = await api.put<MeResponse>('/api/users/me', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },

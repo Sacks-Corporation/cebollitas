@@ -4,10 +4,17 @@ import { Dict } from '../../persistence/data-store.service';
 
 export const ProfileUpdate = pyModel(
   {
-    nickname: pyStr({ maxLength: 50, nullable: true }),
+    nickname: pyStr({ maxLength: 50, nullable: true, default: null }),
+    nicknameProvided: pyLiteral(['true', 'false'], { default: 'false' }),
     removePhoto: pyLiteral(['true', 'false'], { default: 'false' }),
   },
-  { name: 'ProfileUpdate' },
+  {
+    name: 'ProfileUpdate',
+    before: (data) => ({
+      ...data,
+      nicknameProvided: Object.prototype.hasOwnProperty.call(data, 'nickname') ? 'true' : 'false',
+    }),
+  },
 );
 
 /** `User` response model. */

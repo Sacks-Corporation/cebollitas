@@ -39,14 +39,12 @@ export class UsersService {
     return serializeUserProfile(user, info);
   }
 
-  async updateMe(currentUser: CurrentUserData, nickname: string | null, photoId: string | null | undefined) {
-    const users = await this.store.getAllowedUsers();
-    const user = users.find((item) => item.id === currentUser.id);
+  async updateMe(currentUser: CurrentUserData, nickname: string | null | undefined, photoId: string | null | undefined) {
+    const updates: { nickname?: string | null; photoId?: string | null } = {};
+    if (nickname !== undefined) updates.nickname = nickname?.trim() || null;
+    if (photoId !== undefined) updates.photoId = photoId;
+    const user = await this.store.updateAllowedUser(currentUser.id, updates);
     if (!user) throw httpError(404, 'Usuario no encontrado.');
-
-    user.nickname = nickname?.trim() || null;
-    if (photoId !== undefined) user.photoId = photoId;
-    await this.store.allowedUsersRepo.write(users);
     return this.getMe(currentUser);
   }
 
