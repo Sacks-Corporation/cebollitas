@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { es } from '../../i18n/es'
 import { useMe } from '../../hooks/useAuth'
+import { ProfileEditModal } from './ProfileEditModal'
 import { useMyEvents } from '../../hooks/useEvents'
 import { useUsers } from '../../hooks/useUsers'
 import { AVATAR_STYLES, buildMemberMap, initialsOf } from '../../lib/avatars'
@@ -23,6 +24,7 @@ export function ProfilePageContainer() {
   const [detailsEvent, setDetailsEvent] = useState<Event | null>(null)
   const [monthlyEvent, setMonthlyEvent] = useState<Event | null>(null)
   const [votingEvent, setVotingEvent] = useState<Event | null>(null)
+  const [isProfileEditOpen, setIsProfileEditOpen] = useState(false)
 
   const members = useMemo(() => buildMemberMap(users), [users])
   const profile = meQuery.data?.user
@@ -78,7 +80,7 @@ export function ProfilePageContainer() {
         name={profile?.fullName ?? ''}
         email={profile?.email ?? ''}
         nickname={profile?.nickname ?? null}
-        // TODO(fotos): when the profile photo upload exists, render `profile.photoId` instead of the initials.
+        photoId={profile?.photoId ?? null}
         initials={profile ? initialsOf(profile.fullName) : ''}
         toneClass={(profile && members.get(profile.id)?.toneClass) || FALLBACK_TONE}
         roles={profile?.roles ?? []}
@@ -90,7 +92,16 @@ export function ProfilePageContainer() {
         isEventsOpen={isEventsOpen}
         onToggleEvents={() => setIsEventsOpen((open) => !open)}
         onOpenEvent={handleOpen}
+        onEditProfile={() => setIsProfileEditOpen(true)}
       />
+
+      {isProfileEditOpen && profile ? (
+        <ProfileEditModal
+          nickname={profile.nickname}
+          photoId={profile.photoId}
+          onClose={() => setIsProfileEditOpen(false)}
+        />
+      ) : null}
 
       {detailsEvent ? (
         <EventDetailModal eventId={detailsEvent.id} users={users} onClose={() => setDetailsEvent(null)} />

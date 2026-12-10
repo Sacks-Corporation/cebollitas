@@ -1,5 +1,21 @@
 import { list, opt } from '../../common/serialize';
+import { pyLiteral, pyModel, pyStr } from '../../common/validation/py-schema';
 import { Dict } from '../../persistence/data-store.service';
+
+export const ProfileUpdate = pyModel(
+  {
+    nickname: pyStr({ maxLength: 50, nullable: true, default: null }),
+    nicknameProvided: pyLiteral(['true', 'false'], { default: 'false' }),
+    removePhoto: pyLiteral(['true', 'false'], { default: 'false' }),
+  },
+  {
+    name: 'ProfileUpdate',
+    before: (data) => ({
+      ...data,
+      nicknameProvided: Object.prototype.hasOwnProperty.call(data, 'nickname') ? 'true' : 'false',
+    }),
+  },
+);
 
 /** `User` response model. */
 export function serializeUser(user: Dict) {

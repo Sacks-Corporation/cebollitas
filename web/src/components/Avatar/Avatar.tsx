@@ -7,6 +7,7 @@ export type AvatarProps = {
   initials: string
   toneClass: string
   size: AvatarSize
+  imageUrl?: string | null
   className?: string
   children?: ReactNode
 }
@@ -21,13 +22,13 @@ const SIZES: Record<AvatarSize, string> = {
 }
 
 /** Avatar with initials. Decorative: the name is always rendered next to it. */
-export function Avatar({ initials, toneClass, size, className, children }: AvatarProps) {
+export function Avatar({ initials, toneClass, size, imageUrl, className, children }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
       className={clsx('grid shrink-0 place-items-center font-bold', SIZES[size], toneClass, className)}
     >
-      {children ?? initials}
+      {imageUrl ? <img src={imageUrl} alt="" className="h-full w-full rounded-[inherit] object-cover" /> : (children ?? initials)}
     </span>
   )
 }

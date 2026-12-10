@@ -7,6 +7,7 @@ import { DataStoreService, Dict } from "../../persistence/data-store.service";
 import { EventsService } from "../events/events.service";
 import { RankingsService } from "../rankings/rankings.service";
 import { UsersService } from "./users.service";
+import { ProfileUpdate } from "./users.schemas";
 
 const row = (
   userId: string,
@@ -38,6 +39,16 @@ function build(users: Dict[], events: Dict[], ranking: RankingRow[]) {
 }
 
 const identity = { id: "u1", email: "u1@x.com", name: "User One" };
+
+describe("ProfileUpdate", () => {
+  it("allows reserved-looking nicknames and tracks omitted values separately", () => {
+    expect(ProfileUpdate.parse({ nickname: "__unchanged__" })).toMatchObject({
+      nickname: "__unchanged__",
+      nicknameProvided: "true",
+    });
+    expect(ProfileUpdate.parse({})).toMatchObject({ nickname: null, nicknameProvided: "false" });
+  });
+});
 
 describe("UsersService.getMe", () => {
   const users = [
@@ -167,6 +178,86 @@ describe("UsersService.getMyEvents", () => {
   });
 });
 
+describe("UsersService.updateMe", () => {
+  it("stores nullable profile fields and persists the image on the current user", async () => {
+    const storedUsers = [
+      {
+        id: "u1",
+        name: "User One",
+        email: "u1@x.com",
+        roles: ["CEBOLLITAS"],
+        nickname: "Uno",
+        photoId: "old-photo",
+      },
+    ];
+    const store = {
+      getAllowedUsers: async () => storedUsers,
+      updateAllowedUser: async (_id: string, updates: Dict) => {
+        Object.assign(storedUsers[0], updates);
+        return storedUsers[0];
+      },
+      eventsRepo: { read: async () => [] },
+    };
+    const rankings = { getRankings: async () => [] } as unknown as RankingsService;
+    const service = new UsersService(
+      store as unknown as DataStoreService,
+      rankings,
+      new EventsService(store as unknown as DataStoreService),
+    );
+
+    await service.updateMe(identity, null, null);
+    expect(storedUsers[0]).toMatchObject({ nickname: null, photoId: null });
+  });
+
+  it("keeps the existing image when only the nickname is updated", async () => {
+    const storedUsers = [
+      { id: "u1", name: "User One", email: "u1@x.com", roles: [], photoId: "photo" },
+    ];
+    const store = {
+      getAllowedUsers: async () => storedUsers,
+      updateAllowedUser: async (_id: string, updates: Dict) => {
+        Object.assign(storedUsers[0], updates);
+        return storedUsers[0];
+      },
+      eventsRepo: { read: async () => [] },
+    };
+    const rankings = { getRankings: async () => [] } as unknown as RankingsService;
+    const service = new UsersService(
+      store as unknown as DataStoreService,
+      rankings,
+      new EventsService(store as unknown as DataStoreService),
+    );
+
+    await service.updateMe(identity, "  Alias  ", undefined);
+
+    expect(storedUsers[0]).toMatchObject({ nickname: "Alias", photoId: "photo" });
+  });
+
+  it("keeps the existing nickname when only the image is updated", async () => {
+    const storedUsers = [
+      { id: "u1", name: "User One", email: "u1@x.com", roles: [], nickname: "Alias", photoId: "old-photo" },
+    ];
+    const store = {
+      getAllowedUsers: async () => storedUsers,
+      updateAllowedUser: async (_id: string, updates: Dict) => {
+        Object.assign(storedUsers[0], updates);
+        return storedUsers[0];
+      },
+      eventsRepo: { read: async () => [] },
+    };
+    const rankings = { getRankings: async () => [] } as unknown as RankingsService;
+    const service = new UsersService(
+      store as unknown as DataStoreService,
+      rankings,
+      new EventsService(store as unknown as DataStoreService),
+    );
+
+    await service.updateMe(identity, undefined, "new-photo");
+
+    expect(storedUsers[0]).toMatchObject({ nickname: "Alias", photoId: "new-photo" });
+  });
+});
+
 describe("DataStoreService.getAllowedUsers", () => {
   it("backfills nickname and photoId with null and persists the fix", async () => {
     const previous = process.env.DATA_DIR;
@@ -192,6 +283,32 @@ describe("DataStoreService.getAllowedUsers", () => {
         "photoId",
         null,
       );
+    } finally {
+      if (previous === undefined) delete process.env.DATA_DIR;
+      else process.env.DATA_DIR = previous;
+      if (previousMongo !== undefined) process.env.MONGODB_URI = previousMongo;
+    }
+  });
+
+  it("serializes concurrent profile updates without losing fields", async () => {
+    const previous = process.env.DATA_DIR;
+    const previousMongo = process.env.MONGODB_URI;
+    process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), `cebollitas-${randomUUID()}-`));
+    delete process.env.MONGODB_URI;
+    try {
+      const store = new DataStoreService();
+      await store.allowedUsersRepo.write([
+        { id: "u1", name: "N", email: "e", roles: [], nickname: null, photoId: null },
+      ]);
+
+      await Promise.all([
+        store.updateAllowedUser("u1", { nickname: "Alias" }),
+        store.updateAllowedUser("u1", { photoId: "photo" }),
+      ]);
+
+      expect(await store.allowedUsersRepo.read()).toMatchObject([
+        { id: "u1", nickname: "Alias", photoId: "photo" },
+      ]);
     } finally {
       if (previous === undefined) delete process.env.DATA_DIR;
       else process.env.DATA_DIR = previous;
