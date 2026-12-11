@@ -49,6 +49,13 @@ export function useUpdateMyProfile() {
     },
     onSuccess: (data) => {
       queryClient.setQueryData(qk.me, data)
+      // Nickname and photo are shown wherever a user appears.
+      void queryClient.invalidateQueries({ queryKey: qk.users })
+      void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      void queryClient.invalidateQueries({ queryKey: qk.events.all })
+      void queryClient.invalidateQueries({ queryKey: qk.matches })
+      void queryClient.invalidateQueries({ queryKey: qk.cebollitasMatches })
+      void queryClient.invalidateQueries({ queryKey: qk.monthlyEvents.all })
     },
   })
 }

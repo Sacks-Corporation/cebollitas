@@ -43,7 +43,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const meQuery = useMe(Boolean(token))
   const freshUser = useMemo<User | null>(() => {
     const profile = meQuery.data?.user
-    return profile ? { id: profile.id, name: profile.fullName, email: profile.email, roles: profile.roles } : null
+    return profile
+      ? {
+          id: profile.id,
+          name: profile.fullName,
+          email: profile.email,
+          roles: profile.roles,
+          nickname: profile.nickname,
+          photoId: profile.photoId,
+        }
+      : null
   }, [meQuery.data])
   const user = freshUser ?? storedUser
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { useRankings } from '../../hooks/useRankings'
-import { initialsOf } from '../../lib/avatars'
+import { displayNameOf, initialsOf, photoUrlOf } from '../../lib/avatars'
 import { RankingsPage } from './RankingsPage'
 import type { PodiumEntry, RankingListEntry } from './RankingsPage'
 
@@ -13,8 +13,9 @@ export function RankingsPageContainer() {
 
   const podium: PodiumEntry[] = rows.slice(0, 3).map((row, index) => ({
     userId: row.userId,
-    name: row.name,
-    initials: initialsOf(row.name),
+    name: displayNameOf(row),
+    initials: initialsOf(displayNameOf(row)),
+    photoUrl: photoUrlOf(row.photoId),
     points: row.totalPoints,
     attendance: clampPercent(row.attendancePercentage),
     absences: row.absences,
@@ -24,8 +25,9 @@ export function RankingsPageContainer() {
 
   const rest: RankingListEntry[] = rows.slice(3).map((row, index) => ({
     userId: row.userId,
-    name: row.name,
-    initials: initialsOf(row.name),
+    name: displayNameOf(row),
+    initials: initialsOf(displayNameOf(row)),
+    photoUrl: photoUrlOf(row.photoId),
     points: row.totalPoints,
     attendance: clampPercent(row.attendancePercentage),
     absences: row.absences,

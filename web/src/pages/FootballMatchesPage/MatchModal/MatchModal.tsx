@@ -16,6 +16,7 @@ import { UserSelect } from '../../../components/UserSelect'
 
 export type LockedMatch = {
   name: string
+  photoUrl: string | null
   initials: string
   toneClass: string
   resultLabel: string
@@ -117,7 +118,7 @@ export function MatchModal({
           {locked ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-app-chip px-4 py-3">
               <span className="flex min-w-0 items-center gap-2.5">
-                <Avatar initials={locked.initials} toneClass={locked.toneClass} size={32} />
+                <Avatar initials={locked.initials} toneClass={locked.toneClass} imageUrl={locked.photoUrl} size={32} />
                 <span className="truncate text-[15px] font-semibold text-ink">{locked.name}</span>
               </span>
               <span

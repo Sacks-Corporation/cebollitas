@@ -5,7 +5,7 @@ import { useMe } from '../../hooks/useAuth'
 import { ProfileEditModal } from './ProfileEditModal'
 import { useMyEvents } from '../../hooks/useEvents'
 import { useUsers } from '../../hooks/useUsers'
-import { AVATAR_STYLES, buildMemberMap, initialsOf } from '../../lib/avatars'
+import { AVATAR_STYLES, buildMemberMap, displayNameOf, initialsOf } from '../../lib/avatars'
 import type { Event } from '../../types'
 import { EventDetailModal } from '../../components/EventDetailModal'
 import { MonthlyEventDetailModal } from '../../components/MonthlyEventDetailModal'
@@ -79,9 +79,9 @@ export function ProfilePageContainer() {
         isError={meQuery.isError || (!meQuery.isLoading && !profile)}
         name={profile?.fullName ?? ''}
         email={profile?.email ?? ''}
-        nickname={profile?.nickname ?? null}
+        nickname={profile?.nickname?.trim() || null}
         photoId={profile?.photoId ?? null}
-        initials={profile ? initialsOf(profile.fullName) : ''}
+        initials={profile ? initialsOf(displayNameOf({ name: profile.fullName, nickname: profile.nickname })) : ''}
         toneClass={(profile && members.get(profile.id)?.toneClass) || FALLBACK_TONE}
         roles={profile?.roles ?? []}
         stats={stats}

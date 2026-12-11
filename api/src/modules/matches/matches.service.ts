@@ -9,6 +9,8 @@
 import { Injectable } from '@nestjs/common';
 import { pyRound, pySorted } from '../../common/py-compat';
 import { ROLE_FUTBOL } from '../../core/roles.service';
+import { UserDirectoryService } from '../../core/user-directory.service';
+import { PublicUser, toPublicUser } from '../users/users.schemas';
 import { DataStoreService, Dict } from '../../persistence/data-store.service';
 
 const AXEL_ID = '13e75b34-e46a-57c2-aaad-0ccd39b8e488';
@@ -57,11 +59,10 @@ export function countWorldCups(results: Array<string | undefined>): number {
 
 @Injectable()
 export class MatchesService {
-  constructor(private readonly store: DataStoreService) {}
-
-  private async nameById(): Promise<Map<string, string>> {
-    return new Map((await this.store.getAllowedUsers()).map((user) => [user.id, user.name]));
-  }
+  constructor(
+    private readonly store: DataStoreService,
+    private readonly directory: UserDirectoryService,
+  ) {}
 
   private async futbolPlayers(): Promise<Dict[]> {
     return (await this.store.getAllowedUsers()).filter((user) => (user.roles ?? []).includes(ROLE_FUTBOL));
@@ -77,17 +78,23 @@ export class MatchesService {
     return grouped;
   }
 
+  /** Name and nickname only: the photo is not repeated on every match row. */
+  private attachPlayer(match: Dict, profiles: Map<string, PublicUser>): Dict {
+    const profile = profiles.get(match.userId);
+    return { ...match, playerName: profile?.name ?? '', nickname: profile?.nickname ?? null };
+  }
+
   /** Attach the player's current display name (resolved from allowed_users). */
   async withPlayerName(match: Dict): Promise<Dict> {
-    const names = await this.nameById();
-    return { ...match, playerName: names.get(match.userId) ?? '' };
+    const profiles = await this.directory.getPublicProfiles();
+    return this.attachPlayer(match, profiles);
   }
 
   /** All matches, most recent first, with the player's resolved name. */
   async listMatches(): Promise<Dict[]> {
-    const names = await this.nameById();
+    const profiles = await this.directory.getPublicProfiles();
     const matches = pySorted(await this.store.getMatches(), (match) => [match.date ?? ''], true);
-    return matches.map((match) => ({ ...match, playerName: names.get(match.userId) ?? '' }));
+    return matches.map((match) => this.attachPlayer(match, profiles));
   }
 
   /** Per-player stats for every FUTBOL user (players without matches included), sorted by name. */
@@ -96,6 +103,7 @@ export class MatchesService {
     const matchesByUser = this.groupByUser(await this.store.getMatches());
 
     const stats = players.map((player) => {
+      const { nickname, photoId } = toPublicUser(player);
       const playerMatches = matchesByUser.get(player.id) ?? [];
       const played = playerMatches.length;
       const won = playerMatches.filter((match) => match.result === 'win').length;
@@ -103,7 +111,7 @@ export class MatchesService {
       const lost = playerMatches.filter((match) => match.result === 'loss').length;
       const goals = playerMatches.reduce((total, match) => total + (match.goals || 0), 0);
       const winRate = played ? pyRound(((won * 3 + drawn) / (played * 3)) * 100, 2) : 0;
-      return { userId: player.id, playerName: player.name, played, won, drawn, lost, goals, winRate };
+      return { userId: player.id, playerName: player.name, nickname, photoId, played, won, drawn, lost, goals, winRate };
     });
 
     return pySorted(stats, (item) => [item.playerName.toLowerCase()]);
@@ -118,7 +126,8 @@ export class MatchesService {
     const result = players.map((player) => {
       const ordered = pySorted(matchesByUser.get(player.id) ?? [], (match) => [match.date ?? '']);
       const total = countWorldCups(ordered.map((match) => match.result)) + (bonuses[player.id] ?? 0);
-      return { userId: player.id, playerName: player.name, worldCups: total };
+      const { nickname, photoId } = toPublicUser(player);
+      return { userId: player.id, playerName: player.name, nickname, photoId, worldCups: total };
     });
 
     // Tie-loser players sort after everyone else at the same count.

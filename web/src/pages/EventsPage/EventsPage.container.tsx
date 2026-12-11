@@ -86,7 +86,7 @@ export function EventsPageContainer() {
       key: 'attendee',
       label: es.filterAttendee,
       value: attendeeId,
-      options: [{ value: '', label: es.filterAll }, ...users.map((member) => ({ value: member.id, label: member.name }))],
+      options: [{ value: '', label: es.filterAll }, ...users.map((member) => ({ value: member.id, label: members.get(member.id)?.displayName ?? member.name }))],
       onChange: setAttendeeId,
     },
   ]

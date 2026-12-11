@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { Star, X } from 'lucide-react'
 
 import { es } from '../../../i18n/es'
+import { displayNameOf } from '../../../lib/avatars'
 import type { CebollitasMatch } from '../../../types'
 import { Modal } from '../../../components/Modal'
 import { CebollitasPitch } from '../CebollitasPitch'
@@ -73,7 +74,7 @@ export function CebollitasMatchDetailModal({
             </span>
           ) : null}
           <span>
-            {es.organizer}: <b className="font-semibold text-ink">{match.organizerName}</b>
+            {es.organizer}: <b className="font-semibold text-ink">{displayNameOf({ name: match.organizerName, nickname: match.organizerNickname })}</b>
           </span>
         </div>
       </div>

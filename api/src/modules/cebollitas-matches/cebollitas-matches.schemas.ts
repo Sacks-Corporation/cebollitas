@@ -79,6 +79,8 @@ export function serializeCebollitasMatch(match: Dict) {
     organizerId: match.organizerId,
     id: match.id,
     organizerName: match.organizerName,
+    organizerNickname: opt(match.organizerNickname),
+    organizerPhotoId: opt(match.organizerPhotoId),
     creatorId: match.creatorId,
     createdAt: serializeDatetime(match.createdAt),
     updatedAt: serializeDatetime(match.updatedAt),

@@ -12,6 +12,7 @@ export type WinRateTier = 'high' | 'medium' | 'low'
 export type StatsRow = {
   userId: string
   name: string
+  photoUrl: string | null
   initials: string
   toneClass: string
   played: number
@@ -128,7 +129,7 @@ export function FootballStatsPage({ isLoading, isEmpty, rows, sortKey, sortDir, 
                 >
                   <td className={clsx(CELL, FIRST_CELL)}>
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <Avatar initials={row.initials} toneClass={row.toneClass} size={32} />
+                      <Avatar initials={row.initials} toneClass={row.toneClass} imageUrl={row.photoUrl} size={32} />
                       <span className="truncate font-semibold">{row.name}</span>
                     </div>
                   </td>

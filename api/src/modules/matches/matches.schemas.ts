@@ -44,6 +44,7 @@ export function serializeMatch(match: Dict) {
     id: match.id,
     userId: match.userId,
     playerName: match.playerName,
+    nickname: opt(match.nickname),
     date: serializeDate(match.date),
     result: match.result,
     goals: opt(match.goals),
@@ -53,11 +54,11 @@ export function serializeMatch(match: Dict) {
 
 /** `PlayerStats` response model. */
 export function serializePlayerStats(stats: Dict) {
-  const { userId, playerName, played, won, drawn, lost, goals, winRate } = stats;
-  return { userId, playerName, played, won, drawn, lost, goals, winRate };
+  const { userId, playerName, nickname, photoId, played, won, drawn, lost, goals, winRate } = stats;
+  return { userId, playerName, nickname: opt(nickname), photoId: opt(photoId), played, won, drawn, lost, goals, winRate };
 }
 
 /** `PlayerWorldCups` response model. */
 export function serializeWorldCups(item: Dict) {
-  return { userId: item.userId, playerName: item.playerName, worldCups: item.worldCups };
+  return { userId: item.userId, playerName: item.playerName, nickname: opt(item.nickname), photoId: opt(item.photoId), worldCups: item.worldCups };
 }

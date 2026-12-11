@@ -65,12 +65,13 @@ export function AttendeePicker({
             >
               <Avatar
                 initials={person.initials}
+                imageUrl={isOn ? null : person.photoUrl}
                 toneClass={isOn ? 'bg-primary-400 text-app-surface' : person.toneClass}
                 className="transition-all duration-[250ms]"
               >
                 {isOn ? <Check size={14} strokeWidth={3} /> : null}
               </Avatar>
-              {person.name}
+              {person.displayName}
             </button>
           )
         })}

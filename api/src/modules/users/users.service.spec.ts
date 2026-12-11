@@ -17,6 +17,8 @@ const row = (
 ): RankingRow => ({
   userId,
   name: userId,
+  nickname: null,
+  photoId: null,
   totalPoints,
   attendancePercentage,
   absences,

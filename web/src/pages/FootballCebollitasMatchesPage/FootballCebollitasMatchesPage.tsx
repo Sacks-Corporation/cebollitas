@@ -17,6 +17,7 @@ export type TeamPanel = {
 
 export type CebollitasMatchRow = {
   match: CebollitasMatch
+  organizerLabel: string
   day: string
   monthLabel: string
   openLabel: string
@@ -113,7 +114,7 @@ export function FootballCebollitasMatchesPage({
                     </span>
                   ) : null}
                   <span>
-                    {es.organizer}: <b className="font-semibold text-ink">{row.match.organizerName}</b>
+                    {es.organizer}: <b className="font-semibold text-ink">{row.organizerLabel}</b>
                   </span>
                 </div>
 

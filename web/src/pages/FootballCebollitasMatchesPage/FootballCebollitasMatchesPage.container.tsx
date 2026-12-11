@@ -10,7 +10,7 @@ import {
   useUpdateCebollitasMatch,
 } from '../../hooks/useCebollitasMatches'
 import { useUsers } from '../../hooks/useUsers'
-import { buildMemberMap } from '../../lib/avatars'
+import { buildMemberMap, displayNameOf } from '../../lib/avatars'
 import { formatDisplay, parseIso } from '../../lib/calendar'
 import { CEBOLLITAS_WINNER_STYLES } from '../../lib/cebollitas'
 import type { CebollitasMatch, CebollitasMatchPayload } from '../../types'
@@ -40,7 +40,7 @@ export function FootballCebollitasMatchesPageContainer() {
 
   const members = useMemo(() => buildMemberMap(users), [users])
   const organizers = useMemo(
-    () => users.filter((u) => u.roles.includes('FUTBOL')).sort((a, b) => a.name.localeCompare(b.name)),
+    () => users.filter((u) => u.roles.includes('FUTBOL')).sort((a, b) => displayNameOf(a).localeCompare(displayNameOf(b))),
     [users],
   )
 
@@ -62,6 +62,7 @@ export function FootballCebollitasMatchesPageContainer() {
         }
         return {
           match,
+          organizerLabel: displayNameOf({ name: match.organizerName, nickname: match.organizerNickname }),
           day: date ? String(date.day) : '',
           monthLabel: date ? es.monthsShort[date.month - 1] : '',
           openLabel: es.cebollitasOpenDetail.replace('{date}', formatDisplay(match.date.slice(0, 10))),

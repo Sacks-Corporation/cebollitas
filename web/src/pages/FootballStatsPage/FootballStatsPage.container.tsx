@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { useMatchStats } from '../../hooks/useMatches'
 import { useUsers } from '../../hooks/useUsers'
-import { buildMemberMap, memberFor } from '../../lib/avatars'
+import { buildMemberMap, displayNameOf, initialsOf, memberFor, photoUrlOf } from '../../lib/avatars'
 import { formatPercent } from '../../lib/format'
 import { FootballStatsPage } from './FootballStatsPage'
 import type { SortDir, SortKey, StatsRow, WinRateTier } from './FootballStatsPage'
@@ -34,15 +34,19 @@ export function FootballStatsPageContainer() {
   const rows = useMemo<StatsRow[]>(() => {
     const sorted = [...stats].sort((a, b) => {
       const cmp =
-        sortKey === 'playerName' ? a.playerName.localeCompare(b.playerName) : a[sortKey] - b[sortKey]
+        sortKey === 'playerName' ? displayNameOf({ name: a.playerName, nickname: a.nickname }).localeCompare(
+              displayNameOf({ name: b.playerName, nickname: b.nickname }),
+            ) : a[sortKey] - b[sortKey]
       return sortDir === 'asc' ? cmp : -cmp
     })
     return sorted.map((row) => {
       const member = memberFor(members, row.userId, row.playerName)
+      const name = displayNameOf({ name: row.playerName, nickname: row.nickname })
       return {
         userId: row.userId,
-        name: row.playerName,
-        initials: member.initials,
+        name,
+        photoUrl: photoUrlOf(row.photoId) ?? member.photoUrl,
+        initials: initialsOf(name),
         toneClass: member.toneClass,
         played: row.played,
         won: row.won,

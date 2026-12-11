@@ -82,14 +82,10 @@ export function ProfilePage({
         <Avatar initials={initials} toneClass={toneClass} size={80} imageUrl={photoId} />
         <div className="flex min-w-0 flex-col gap-2">
           <h2 className="break-words font-display text-[28px] font-semibold leading-tight tracking-[-.02em] text-ink sm:text-[34px]">
-            {name}
+            {nickname ?? name}
           </h2>
+          {nickname ? <p className="text-[15px] text-ink-secondary">{name}</p> : null}
           <p className="break-all text-[15px] text-ink-muted">{email}</p>
-          {nickname ? (
-            <p className="text-[13px] text-ink-muted">
-              {es.profileNickname}: <span className="font-semibold text-ink-secondary">{nickname}</span>
-            </p>
-          ) : null}
           {roles.length > 0 ? (
             <ul className="flex flex-wrap gap-2">
               {roles.map((role) => (

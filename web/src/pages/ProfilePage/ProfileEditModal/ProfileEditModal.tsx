@@ -74,6 +74,7 @@ export function ProfileEditModal({
 
           <ImageFieldContainer
             imageUrl={imageUrl}
+            shape="circle"
             position="50% 50%"
             isUploading={isBusy}
             shakeKey={0}

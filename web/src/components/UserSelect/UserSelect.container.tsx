@@ -38,8 +38,8 @@ export function UserSelectContainer({ label, users, value, onChange, noneLabel, 
     return [
       { value: '', label: noneLabel, initials: '–', toneClass: 'bg-app-surface-muted text-ink-disabled' },
       ...users.map((user) => {
-        const member = memberFor(members, user.id, user.name)
-        return { value: user.id, label: user.name, initials: member.initials, toneClass: member.toneClass }
+        const member = memberFor(members, user.id, user.name, user.nickname, user.photoId)
+        return { value: user.id, label: member.displayName, initials: member.initials, toneClass: member.toneClass, photoUrl: member.photoUrl }
       }),
     ]
   }, [users, noneLabel, providedMembers])

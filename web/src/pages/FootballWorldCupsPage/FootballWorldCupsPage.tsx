@@ -8,6 +8,7 @@ export type WorldCupRow = {
   userId: string
   position: number
   name: string
+  photoUrl: string | null
   initials: string
   toneClass: string
   worldCups: number
@@ -57,7 +58,7 @@ export function FootballWorldCupsPage({ isLoading, isEmpty, rows }: FootballWorl
               >
                 {row.position}
               </span>
-              <Avatar initials={row.initials} toneClass={row.toneClass} size={38} />
+              <Avatar initials={row.initials} toneClass={row.toneClass} imageUrl={row.photoUrl} size={38} />
               {/* On mobile the trophies wrap below the name so a player with many does not squash it. */}
               <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                 <span className="truncate text-[15px] font-semibold text-ink sm:min-w-0 sm:flex-1">{row.name}</span>

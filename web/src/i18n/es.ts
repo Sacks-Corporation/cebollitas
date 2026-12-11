@@ -114,6 +114,7 @@ export const es = {
   profileLoadError: 'No pudimos cargar tu perfil. Probá de nuevo en un rato.',
   profileEventsLoadError: 'No pudimos cargar tus eventos.',
   profileNickname: 'Alias',
+  profilePhotoAlt: 'Foto de perfil',
   profileEdit: 'Editar perfil',
   profileUpdatedSuccess: 'Se actualizó el perfil con éxito',
   profileUpdateError: 'No se pudo actualizar el perfil',

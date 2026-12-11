@@ -9,11 +9,16 @@
 import { Injectable } from '@nestjs/common';
 import { pySorted } from '../../common/py-compat';
 import { ROLE_FUTBOL } from '../../core/roles.service';
+import { UserDirectoryService } from '../../core/user-directory.service';
 import { DataStoreService, Dict } from '../../persistence/data-store.service';
+import { PublicUser } from '../users/users.schemas';
 
 @Injectable()
 export class CebollitasMatchesService {
-  constructor(private readonly store: DataStoreService) {}
+  constructor(
+    private readonly store: DataStoreService,
+    private readonly directory: UserDirectoryService,
+  ) {}
 
   async futbolUsers(): Promise<Dict[]> {
     return (await this.store.getAllowedUsers()).filter((user) => (user.roles ?? []).includes(ROLE_FUTBOL));
@@ -23,20 +28,25 @@ export class CebollitasMatchesService {
     return (await this.futbolUsers()).some((user) => user.id === userId);
   }
 
-  private async nameById(): Promise<Map<string, string>> {
-    return new Map((await this.store.getAllowedUsers()).map((user) => [user.id, user.name]));
+  private attachOrganizer(match: Dict, profiles: Map<string, PublicUser>): Dict {
+    const profile = profiles.get(match.organizerId);
+    return {
+      ...match,
+      organizerName: profile?.name ?? '',
+      organizerNickname: profile?.nickname ?? null,
+      organizerPhotoId: profile?.photoId ?? null,
+    };
   }
 
   /** Attach the organizer's current display name (resolved from allowed_users). */
   async withOrganizerName(match: Dict): Promise<Dict> {
-    const names = await this.nameById();
-    return { ...match, organizerName: names.get(match.organizerId) ?? '' };
+    return this.attachOrganizer(match, await this.directory.getPublicProfiles());
   }
 
   /** All cebollitas matches, most recent first, with the organizer name resolved. */
   async listMatches(): Promise<Dict[]> {
-    const names = await this.nameById();
+    const profiles = await this.directory.getPublicProfiles();
     const matches = pySorted(await this.store.getCebollitasMatches(), (match) => [match.date ?? ''], true);
-    return matches.map((match) => ({ ...match, organizerName: names.get(match.organizerId) ?? '' }));
+    return matches.map((match) => this.attachOrganizer(match, profiles));
   }
 }

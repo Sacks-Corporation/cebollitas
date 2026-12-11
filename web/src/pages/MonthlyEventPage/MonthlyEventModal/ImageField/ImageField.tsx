@@ -4,8 +4,12 @@ import { ImagePlus, Loader2, Move, Trash2 } from 'lucide-react'
 
 import { es } from '../../../../i18n/es'
 
+export type ImageFieldShape = 'cover' | 'circle'
+
 export type ImageFieldProps = {
   id: string
+  /** 'cover': wide draggable banner. 'circle': round avatar preview, not draggable. */
+  shape: ImageFieldShape
   src: string | null
   position: string
   isUploading: boolean
@@ -28,6 +32,7 @@ const SMALL_BUTTON =
 /** Dropzone while empty; draggable preview with "Cambiar" / "Quitar" once there is an image. */
 export function ImageField({
   id,
+  shape,
   src,
   position,
   isUploading,
@@ -43,23 +48,27 @@ export function ImageField({
 }: ImageFieldProps) {
   const errorId = `${id}-error`
   const shake = error ? (shakeKey % 2 === 0 ? 'animate-shake-a' : 'animate-shake-b') : ''
+  const isCircle = shape === 'circle'
 
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[13px] font-semibold text-ink-secondary">{es.image}</span>
       <div className={shake}>
         {src ? (
-          <div className="flex flex-col gap-2.5">
+          <div className={clsx('flex flex-col gap-2.5', isCircle && 'items-center')}>
             <div
-              onPointerDown={onDragStart}
-              onPointerMove={onDragMove}
-              onPointerUp={onDragEnd}
-              onPointerCancel={onDragEnd}
-              className="group relative h-[180px] w-full cursor-move touch-none select-none overflow-hidden rounded-[20px] border border-app-border"
+              onPointerDown={isCircle ? undefined : onDragStart}
+              onPointerMove={isCircle ? undefined : onDragMove}
+              onPointerUp={isCircle ? undefined : onDragEnd}
+              onPointerCancel={isCircle ? undefined : onDragEnd}
+              className={clsx(
+                'group relative select-none overflow-hidden border border-app-border',
+                isCircle ? 'h-32 w-32 rounded-full' : 'h-[180px] w-full cursor-move touch-none rounded-[20px]',
+              )}
             >
               <img
                 src={src}
-                alt={es.monthlyImageAlt}
+                alt={isCircle ? es.profilePhotoAlt : es.monthlyImageAlt}
                 draggable={false}
                 style={{ objectPosition: position }}
                 className="h-full w-full object-cover"
@@ -71,13 +80,13 @@ export function ImageField({
                     {es.uploadingImage}
                   </span>
                 </div>
-              ) : (
+              ) : isCircle ? null : (
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/40 py-1 text-[11px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
                   <Move size={12} aria-hidden="true" /> {es.imageReposition}
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className={clsx('flex flex-wrap gap-2', isCircle && 'justify-center')}>
               <label
                 className={clsx(
                   SMALL_BUTTON,

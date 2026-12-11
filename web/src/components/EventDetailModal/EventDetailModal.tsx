@@ -82,8 +82,8 @@ export function EventDetailModal({ titleId, isLoading, view, isClosing, onReques
                     className="flex h-[34px] animate-fade-up-md items-center gap-2 rounded-full bg-app-hover pl-1 pr-3 text-[13px]"
                     style={{ animationDelay: `${index * STAGGER_MS}ms` }}
                   >
-                    <Avatar initials={person.initials} toneClass={person.toneClass} size={26} />
-                    {person.name}
+                    <Avatar initials={person.initials} toneClass={person.toneClass} imageUrl={person.photoUrl} size={26} />
+                    {person.displayName}
                   </li>
                 ))}
               </ul>

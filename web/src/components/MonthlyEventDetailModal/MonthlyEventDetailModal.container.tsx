@@ -42,13 +42,13 @@ export function MonthlyEventDetailModalContainer({ event, users, onClose, onVote
       badgeLabel: es.eventTypeMonthly,
       info: [
         { label: es.date, value: formatLongDate(detail.date) },
-        { label: es.organizer, value: detail.organizer?.name ?? es.noOrganizer },
+        { label: es.organizer, value: detail.organizer ? memberFor(members, detail.organizer.id, detail.organizer.name, detail.organizer.nickname).displayName : es.noOrganizer },
         { label: es.location, value: detail.location || es.noValue },
         { label: es.amount, value: detail.amount ? formatMoney(detail.amount) : es.noValue },
       ],
       averageText: displayAverage === null ? es.noValue : formatAverage(displayAverage),
       votersText: es.votersCount.replace('{count}', String(detail.voteCount)).replace('{total}', String(eligibleVoters)),
-      people: detail.attendees.map((attendee) => memberFor(members, attendee.id, attendee.name)),
+      people: detail.attendees.map((attendee) => memberFor(members, attendee.id, attendee.name, attendee.nickname, attendee.photoId)),
     }
   }
 

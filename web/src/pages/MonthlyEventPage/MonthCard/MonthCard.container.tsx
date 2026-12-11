@@ -54,7 +54,8 @@ export function MonthCardContainer({
       imagePosition={event?.imagePosition ?? DEFAULT_POSITION}
       imageAlt={event?.title ?? ''}
       placeholderToneClass={AVATAR_STYLES[avatarTone(card.month - 1)]}
-      organizerName={card.organizerName}
+      organizerName={organizer?.displayName ?? card.organizerName}
+      organizerPhotoUrl={organizer?.photoUrl ?? null}
       organizerInitials={organizer?.initials ?? initialsOf(card.organizerName)}
       organizerToneClass={organizer?.toneClass ?? NEUTRAL_AVATAR_STYLE}
       eventTitle={event?.title ?? null}

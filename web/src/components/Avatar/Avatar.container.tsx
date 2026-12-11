@@ -7,6 +7,8 @@ export type AvatarContainerProps = {
   /** Tailwind background + ink classes, e.g. from `AvatarMember.toneClass`. */
   toneClass: string
   size?: AvatarSize
+  /** Profile photo (data URL); replaces the initials when set. */
+  imageUrl?: string | null
   className?: string
   /** Replaces the initials (e.g. a check mark). */
   children?: ReactNode

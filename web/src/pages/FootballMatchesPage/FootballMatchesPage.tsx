@@ -18,6 +18,8 @@ export type FilterView = {
 
 export type MatchRow = {
   match: Match
+  displayName: string
+  photoUrl: string | null
   initials: string
   toneClass: string
   dateLabel: string
@@ -154,8 +156,8 @@ export function FootballMatchesPage({
                 >
                   <td className={clsx(CELL, TEXT_CELL, 'rounded-l-[18px] pl-3.5 text-ink')}>
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <Avatar initials={row.initials} toneClass={row.toneClass} size={32} />
-                      <span className="truncate font-semibold">{row.match.playerName}</span>
+                      <Avatar initials={row.initials} toneClass={row.toneClass} imageUrl={row.photoUrl} size={32} />
+                      <span className="truncate font-semibold">{row.displayName}</span>
                     </div>
                   </td>
                   <td className={clsx(CELL, TEXT_CELL, 'text-ink-secondary')}>{row.dateLabel}</td>

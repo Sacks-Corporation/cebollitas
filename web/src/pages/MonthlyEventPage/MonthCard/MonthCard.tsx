@@ -15,6 +15,7 @@ export type MonthCardProps = {
   /** Background + ink of the month's pastel placeholder. */
   placeholderToneClass: string
   organizerName: string
+  organizerPhotoUrl: string | null
   organizerInitials: string
   organizerToneClass: string
   /** null when the month has no event yet. */
@@ -65,6 +66,7 @@ export function MonthCard({
   imageAlt,
   placeholderToneClass,
   organizerName,
+  organizerPhotoUrl,
   organizerInitials,
   organizerToneClass,
   eventTitle,
@@ -119,7 +121,7 @@ export function MonthCard({
 
       <div className="flex flex-1 flex-col gap-3 px-[18px] pb-[18px] pt-4">
         <div className="flex items-center gap-2.5">
-          <Avatar initials={organizerInitials} toneClass={organizerToneClass} size={30} />
+          <Avatar initials={organizerInitials} toneClass={organizerToneClass} imageUrl={organizerPhotoUrl} size={30} />
           <div className="flex min-w-0 flex-1 flex-col leading-tight">
             <span className="text-[11.5px] text-ink-muted">{es.organizer}</span>
             <span className="truncate text-sm font-semibold">{organizerName}</span>

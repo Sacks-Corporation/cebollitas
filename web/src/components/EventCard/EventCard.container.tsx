@@ -29,7 +29,7 @@ export function EventCardContainer({ item, index, members, canEdit, canDelete, o
 
   const where = isTrip
     ? `${es.destinations}: ${item.data.destinations.join(' · ')}`
-    : `${es.organizer}: ${members.get(item.data.organizerId ?? '')?.name ?? es.noOrganizer}`
+    : `${es.organizer}: ${members.get(item.data.organizerId ?? '')?.displayName ?? es.noOrganizer}`
 
   return (
     <EventCard

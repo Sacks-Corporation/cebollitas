@@ -6,6 +6,7 @@ export type PodiumEntry = {
   userId: string
   name: string
   initials: string
+  photoUrl: string | null
   points: number
   attendance: number
   absences: number
@@ -17,6 +18,7 @@ export type RankingListEntry = {
   userId: string
   name: string
   initials: string
+  photoUrl: string | null
   points: number
   attendance: number
   absences: number
@@ -57,9 +59,9 @@ function PodiumCard({ entry, index }: { entry: PodiumEntry; index: number }) {
         </span>
         <span
           aria-hidden="true"
-          className={`flex h-12 w-12 items-center justify-center rounded-[18px] bg-app-surface/70 font-display font-semibold ${style.ink}`}
+          className={`flex h-12 w-12 items-center justify-center overflow-hidden ${entry.photoUrl ? 'rounded-full' : 'rounded-[18px]'} bg-app-surface/70 font-display font-semibold ${style.ink}`}
         >
-          {entry.initials}
+          {entry.photoUrl ? <img src={entry.photoUrl} alt="" className="h-full w-full rounded-full object-cover" /> : entry.initials}
         </span>
       </div>
 
@@ -113,9 +115,9 @@ function RankingRow({ entry, index }: { entry: RankingListEntry; index: number }
       <div className="flex min-w-0 items-center gap-3">
         <span
           aria-hidden="true"
-          className={`${AVATAR_STYLES[entry.avatar]} flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[14px] text-[13px] font-bold`}
+          className={`${AVATAR_STYLES[entry.avatar]} flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden ${entry.photoUrl ? 'rounded-full' : 'rounded-[14px]'} text-[13px] font-bold`}
         >
-          {entry.initials}
+          {entry.photoUrl ? <img src={entry.photoUrl} alt="" className="h-full w-full rounded-full object-cover" /> : entry.initials}
         </span>
         <div className="min-w-0">
           <p className="truncate text-[15px] font-semibold text-ink">{entry.name}</p>

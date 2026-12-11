@@ -104,7 +104,7 @@ export function MatchModalContainer({ players, members, isAdmin, initial, onClos
     requestClose()
   })
 
-  const owner = initial ? memberFor(members, initial.userId, initial.playerName) : null
+  const owner = initial ? memberFor(members, initial.userId, initial.playerName, initial.nickname) : null
   const lockedResult = initial ? MATCH_RESULT_STYLES[initial.result] : null
 
   return (
@@ -127,7 +127,8 @@ export function MatchModalContainer({ players, members, isAdmin, initial, onClos
       locked={
         owner && lockedResult
           ? {
-              name: owner.name,
+              name: owner.displayName,
+              photoUrl: owner.photoUrl,
               initials: owner.initials,
               toneClass: owner.toneClass,
               resultLabel: lockedResult.label,

@@ -1,11 +1,13 @@
 import { useId, useRef, type ChangeEvent, type PointerEvent, type Ref } from 'react'
 
 import { resolveApiUrl } from '../../../../services/api'
-import { ImageField } from './ImageField'
+import { ImageField, type ImageFieldShape } from './ImageField'
 
 export type ImageFieldContainerProps = {
   /** Stored image URL (as the API returns it) or ''. */
   imageUrl: string
+  /** Preview shape; defaults to the wide 'cover' banner. */
+  shape?: ImageFieldShape
   /** CSS object-position, e.g. "50% 20%". */
   position: string
   isUploading: boolean
@@ -36,6 +38,7 @@ function parsePosition(value: string | null | undefined): { x: number; y: number
 
 export function ImageFieldContainer({
   imageUrl,
+  shape = 'cover',
   position,
   isUploading,
   error,
@@ -94,6 +97,7 @@ export function ImageFieldContainer({
   return (
     <ImageField
       id={id}
+      shape={shape}
       src={imageUrl ? resolveApiUrl(imageUrl) : null}
       position={position}
       isUploading={isUploading}

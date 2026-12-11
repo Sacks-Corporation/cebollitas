@@ -29,9 +29,9 @@ export function EventDetailModalContainer({ eventId, users, onClose }: Props) {
         gradientClass: EVENT_TYPE_STYLES[detail.eventType].gradient,
         // Plain string slicing: `new Date(iso)` would shift the day with the timezone.
         meta: `${Number(detail.date.slice(8, 10))} de ${es.months[Number(detail.date.slice(5, 7)) - 1]} · ${es.organizer}: ${
-          detail.organizer?.name ?? es.noOrganizer
+          detail.organizer ? memberFor(members, detail.organizer.id, detail.organizer.name, detail.organizer.nickname).displayName : es.noOrganizer
         }`,
-        people: detail.attendees.map((attendee) => memberFor(members, attendee.id, attendee.name)),
+        people: detail.attendees.map((attendee) => memberFor(members, attendee.id, attendee.name, attendee.nickname, attendee.photoId)),
       }
     : null
 

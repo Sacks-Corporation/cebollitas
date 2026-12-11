@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { useCreateMatch, useDeleteMatch, useMatches, useUpdateMatch } from '../../hooks/useMatches'
 import { useUsers } from '../../hooks/useUsers'
-import { buildMemberMap, memberFor } from '../../lib/avatars'
+import { buildMemberMap, displayNameOf, memberFor } from '../../lib/avatars'
 import { formatDisplay } from '../../lib/calendar'
 import { MATCH_RESULTS, MATCH_RESULT_STYLES } from '../../lib/matches'
 import type { Match, MatchResult } from '../../types'
@@ -51,7 +51,7 @@ export function FootballMatchesPageContainer() {
     () =>
       users
         .filter((member) => member.roles.includes('FUTBOL'))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .sort((a, b) => displayNameOf(a).localeCompare(displayNameOf(b))),
     [users],
   )
 
@@ -61,10 +61,12 @@ export function FootballMatchesPageContainer() {
       .filter((match) => (!playerId || match.userId === playerId) && (!result || match.result === result))
       .sort((a, b) => (sortDir === 'asc' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)))
     return visible.map((match) => {
-      const member = memberFor(members, match.userId, match.playerName)
+      const member = memberFor(members, match.userId, match.playerName, match.nickname)
       const style = MATCH_RESULT_STYLES[match.result]
       return {
         match,
+        displayName: member.displayName,
+        photoUrl: member.photoUrl,
         initials: member.initials,
         toneClass: member.toneClass,
         dateLabel: formatDisplay(match.date),
@@ -85,7 +87,7 @@ export function FootballMatchesPageContainer() {
       key: 'player',
       label: es.matchPlayer,
       value: playerId,
-      options: [{ value: '', label: es.filterAll }, ...futbolPlayers.map((p) => ({ value: p.id, label: p.name }))],
+      options: [{ value: '', label: es.filterAll }, ...futbolPlayers.map((p) => ({ value: p.id, label: displayNameOf(p) }))],
       onChange: setPlayerId,
     },
     {
@@ -161,7 +163,7 @@ export function FootballMatchesPageContainer() {
       {deleting ? (
         <ConfirmDialog
           title={es.deleteMatchTitle}
-          message={`${es.deleteMatchConfirm}\n\n${deleting.playerName} · ${formatDisplay(deleting.date)}`}
+          message={`${es.deleteMatchConfirm}\n\n${memberFor(members, deleting.userId, deleting.playerName, deleting.nickname).displayName} · ${formatDisplay(deleting.date)}`}
           confirmLabel={es.deleteAction}
           pendingLabel={es.deletingMatch}
           danger

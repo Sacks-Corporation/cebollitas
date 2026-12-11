@@ -17,9 +17,28 @@ export const ProfileUpdate = pyModel(
   },
 );
 
+/** Public identity of a user: safe to embed in any response. */
+export interface PublicUser {
+  id: string;
+  name: string;
+  nickname: string | null;
+  photoId: string | null;
+}
+
+/** Normalize a stored user into its public info (missing values become null). */
+export function toPublicUser(user: Dict): PublicUser {
+  return {
+    id: user.id,
+    name: user.name,
+    nickname: user.nickname ?? null,
+    photoId: user.photoId ?? null,
+  };
+}
+
 /** `User` response model. */
 export function serializeUser(user: Dict) {
-  return { id: user.id, name: user.name, email: user.email, roles: list(user.roles) };
+  const { nickname, photoId } = toPublicUser(user);
+  return { id: user.id, name: user.name, email: user.email, roles: list(user.roles), nickname, photoId };
 }
 
 /** `Role` response model. */
@@ -29,7 +48,8 @@ export function serializeRole(role: Dict) {
 
 /** `UserRef` response model. */
 export function serializeUserRef(user: Dict) {
-  return { id: user.id, name: user.name };
+  const { id, name, nickname, photoId } = toPublicUser(user);
+  return { id, name, nickname, photoId };
 }
 
 /** Ranking/organizer stats shown in the profile. */

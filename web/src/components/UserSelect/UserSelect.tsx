@@ -9,6 +9,7 @@ export type UserSelectOption = {
   label: string
   initials: string
   toneClass: string
+  photoUrl?: string | null
 }
 
 export type UserSelectProps = {
@@ -61,7 +62,7 @@ export function UserSelect({
         )}
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          {hasValue ? <Avatar initials={selected.initials} toneClass={selected.toneClass} size={28} /> : null}
+          {hasValue ? <Avatar initials={selected.initials} toneClass={selected.toneClass} imageUrl={selected.photoUrl} size={28} /> : null}
           <span id={`${labelId}-value`} className="truncate">
             {selected.label}
           </span>
@@ -105,7 +106,7 @@ export function UserSelect({
                   isSelected ? 'bg-primary-50 font-semibold' : 'font-normal',
                 )}
               >
-                <Avatar initials={option.initials} toneClass={option.toneClass} size={26} />
+                <Avatar initials={option.initials} toneClass={option.toneClass} imageUrl={option.photoUrl} size={26} />
                 {option.label}
               </button>
             )

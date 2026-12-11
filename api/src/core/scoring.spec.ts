@@ -3,6 +3,16 @@ import { computeRankings, sportsOrganizerBonus, TRIP_POINTS } from './scoring';
 const byUser = (rows: ReturnType<typeof computeRankings>) => Object.fromEntries(rows.map((row) => [row.userId, row]));
 
 describe('computeRankings', () => {
+  it('carries nickname and photoId on each row (null when missing)', () => {
+    const users = [
+      { id: 'u1', name: 'A', nickname: 'Ale', photoId: 'data:image/png;base64,AAAA' },
+      { id: 'u2', name: 'B' },
+    ];
+    const rows = byUser(computeRankings(users, []));
+    expect(rows.u1).toMatchObject({ name: 'A', nickname: 'Ale', photoId: 'data:image/png;base64,AAAA' });
+    expect(rows.u2).toMatchObject({ name: 'B', nickname: null, photoId: null });
+  });
+
   it('awards trip points once per attendee', () => {
     const users = [
       { id: 'u1', name: 'A', email: 'a@a.com' },

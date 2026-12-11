@@ -18,6 +18,8 @@ export const SPORTS_BONUS_MAX_TIMES = 3;
 export interface RankingRow {
   userId: string;
   name: string;
+  nickname: string | null;
+  photoId: string | null;
   totalPoints: number;
   attendancePercentage: number;
   absences: number;
@@ -91,6 +93,8 @@ export function computeRankings(
     return {
       userId: user.id,
       name: user.name,
+      nickname: user.nickname ?? null,
+      photoId: user.photoId ?? null,
       totalPoints: totals.get(user.id) ?? 0,
       attendancePercentage: totalEvents > 0 ? pyRound((attended / totalEvents) * 100) : 0,
       absences: totalEvents - attended,

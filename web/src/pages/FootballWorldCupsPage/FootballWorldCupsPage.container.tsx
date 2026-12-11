@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import { useWorldCups } from '../../hooks/useMatches'
 import { useUsers } from '../../hooks/useUsers'
-import { buildMemberMap, memberFor } from '../../lib/avatars'
+import { buildMemberMap, displayNameOf, initialsOf, memberFor, photoUrlOf } from '../../lib/avatars'
 import { FootballWorldCupsPage } from './FootballWorldCupsPage'
 
 export function FootballWorldCupsPageContainer() {
@@ -14,11 +14,13 @@ export function FootballWorldCupsPageContainer() {
   // Keep the order the API returns (it has its own tie-break rule).
   const rows = worldCups.map((row, index) => {
     const member = memberFor(members, row.userId, row.playerName)
+    const name = displayNameOf({ name: row.playerName, nickname: row.nickname })
     return {
       userId: row.userId,
       position: index + 1,
-      name: row.playerName,
-      initials: member.initials,
+      name,
+      photoUrl: photoUrlOf(row.photoId) ?? member.photoUrl,
+      initials: initialsOf(name),
       toneClass: member.toneClass,
       worldCups: row.worldCups,
     }

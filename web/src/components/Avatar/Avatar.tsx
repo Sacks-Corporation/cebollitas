@@ -26,9 +26,16 @@ export function Avatar({ initials, toneClass, size, imageUrl, className, childre
   return (
     <span
       aria-hidden="true"
-      className={clsx('grid shrink-0 place-items-center font-bold', SIZES[size], toneClass, className)}
+      className={clsx(
+        'flex shrink-0 items-center justify-center overflow-hidden font-bold',
+        SIZES[size],
+        // Photos are always round, whatever the size's corner radius.
+        imageUrl && '!rounded-full',
+        toneClass,
+        className,
+      )}
     >
-      {imageUrl ? <img src={imageUrl} alt="" className="h-full w-full rounded-[inherit] object-cover" /> : (children ?? initials)}
+      {imageUrl ? <img src={imageUrl} alt="" className="h-full w-full rounded-full object-cover" /> : (children ?? initials)}
     </span>
   )
 }

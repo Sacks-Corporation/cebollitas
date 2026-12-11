@@ -11,6 +11,8 @@ export type User = {
   name: string
   email: string
   roles: RoleCode[]
+  nickname?: string | null
+  photoId?: string | null
 }
 
 export type UserProfileInfo = {
@@ -43,6 +45,7 @@ export type Match = {
   id: string
   userId: string
   playerName: string
+  nickname?: string | null
   date: string
   result: MatchResult
   goals: number | null
@@ -66,6 +69,8 @@ export type MatchUpdatePayload = {
 export type PlayerStats = {
   userId: string
   playerName: string
+  nickname?: string | null
+  photoId?: string | null
   played: number
   won: number
   drawn: number
@@ -77,6 +82,8 @@ export type PlayerStats = {
 export type PlayerWorldCups = {
   userId: string
   playerName: string
+  nickname?: string | null
+  photoId?: string | null
   worldCups: number
 }
 
@@ -98,6 +105,8 @@ export type CebollitasMatch = {
   figura: string | null
   organizerId: string
   organizerName: string
+  organizerNickname?: string | null
+  organizerPhotoId?: string | null
   creatorId: string
   createdAt: string
   updatedAt: string
@@ -133,6 +142,8 @@ export type Event = {
 export type RankingRow = {
   userId: string
   name: string
+  nickname?: string | null
+  photoId?: string | null
   totalPoints: number
   attendancePercentage: number
   absences: number
@@ -149,6 +160,8 @@ export type MonthlyEventCard = {
 export type UserRef = {
   id: string
   name: string
+  nickname?: string | null
+  photoId?: string | null
 }
 
 export type Trip = {

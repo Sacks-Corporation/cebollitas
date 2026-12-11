@@ -38,6 +38,10 @@ export function MonthlyEventPageContainer() {
   const votedStatus = useHasVotedMany(eventIds)
   const currentMonth = new Date().getMonth() + 1
 
+  const editingOrganizerUser = editingCard ? users.find((member) => member.name === editingCard.card.organizerName) : undefined
+  const editingOrganizerLabel =
+    (editingOrganizerUser && members.get(editingOrganizerUser.id)?.displayName) || editingCard?.card.organizerName || ''
+
   const items: MonthItem[] = cards.map((card) => {
     // The assigned organizer is matched by name; "Sin asignar" matches nobody.
     const organizerUser = users.find((member) => member.name === card.organizerName)
@@ -101,7 +105,7 @@ export function MonthlyEventPageContainer() {
       {editingCard ? (
         <MonthlyEventModal
           monthLabel={es.months[editingCard.card.month - 1] ?? ''}
-          organizerName={editingCard.card.organizerName}
+          organizerName={editingOrganizerLabel}
           users={users}
           initial={editingCard.event}
           onClose={() => setEditingCard(null)}
