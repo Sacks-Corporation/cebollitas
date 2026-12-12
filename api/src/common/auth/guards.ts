@@ -1,7 +1,9 @@
 import { applyDecorators, CanActivate, ExecutionContext, Injectable, SetMetadata, UseGuards } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { timingSafeEqual } from 'node:crypto';
 import type { Request } from 'express';
 import { ROLE_ADMIN, RolesService } from '../../core/roles.service';
+import { getEnv } from '../../config/env';
 import { httpError } from '../http-errors';
 import { decodeAccessToken } from './tokens';
 
@@ -52,6 +54,44 @@ export class AdminGuard implements CanActivate {
   }
 }
 
+/** Identity attached to requests authenticated with the backoffice API key. */
+export const BACKOFFICE_USER = { id: 'backoffice-api-key', email: null, name: 'Backoffice API' } as const;
+
+function apiKeyMatches(provided: string): boolean {
+  const expected = getEnv('BACKOFFICE_API_KEY');
+  if (!expected) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/**
+ * Backoffice access: a valid `X-API-Key` header (BACKOFFICE_API_KEY), or else
+ * the same JWT + ADMIN checks as `@AdminOnly()`. A present but wrong key is a 401.
+ */
+@Injectable()
+export class BackofficeGuard implements CanActivate {
+  private readonly jwt = new JwtAuthGuard();
+  private readonly admin: AdminGuard;
+
+  constructor(roles: RolesService) {
+    this.admin = new AdminGuard(roles);
+  }
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<Request & { user?: unknown }>();
+    const header = request.headers['x-api-key'];
+    if (header !== undefined) {
+      const provided = Array.isArray(header) ? header[0] : header;
+      if (!provided || !apiKeyMatches(provided)) throw httpError(401, 'API key inválida.');
+      request.user = { ...BACKOFFICE_USER };
+      return true;
+    }
+    this.jwt.canActivate(context);
+    return this.admin.canActivate(context);
+  }
+}
+
 const ROLES_KEY = 'auth:roles';
 interface RolesRequirement {
   mode: 'any' | 'all';
@@ -95,3 +135,6 @@ export const RequireRoles = (...roles: string[]) =>
 /** Requires all of `roles` (`Depends(require_all_roles(...))`). */
 export const RequireAllRoles = (...roles: string[]) =>
   applyDecorators(SetMetadata(ROLES_KEY, { mode: 'all', roles }), UseGuards(JwtAuthGuard, RolesGuard));
+
+/** ADMIN JWT or backoffice API key (`X-API-Key`). */
+export const BackofficeAuth = () => UseGuards(BackofficeGuard);

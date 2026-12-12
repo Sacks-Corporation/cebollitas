@@ -56,6 +56,7 @@ monthly_assignments_repo = _make_repo("monthly_assignments")
 events_repo = _make_repo("events")
 trips_repo = _make_repo("trips")
 votes_repo = _make_repo("votes")
+emails_repo = _make_repo("emails")
 
 _REPOS_BY_NAME = {
     "allowed_users": allowed_users_repo,
@@ -66,6 +67,7 @@ _REPOS_BY_NAME = {
     "events": events_repo,
     "trips": trips_repo,
     "votes": votes_repo,
+    "emails": emails_repo,
 }
 
 

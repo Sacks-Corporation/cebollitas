@@ -5,6 +5,7 @@ import { CoreModule } from './core/core.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CebollitasMatchesModule } from './modules/cebollitas-matches/cebollitas-matches.module';
+import { EmailsModule } from './modules/emails/emails.module';
 import { EventsModule } from './modules/events/events.module';
 import { HealthModule } from './modules/health/health.module';
 import { MatchesModule } from './modules/matches/matches.module';
@@ -30,6 +31,7 @@ import { PersistenceModule } from './persistence/persistence.module';
     MonthlyEventsModule,
     TripsModule,
     VotesModule,
+    EmailsModule,
     AdminModule,
     HealthModule,
   ],

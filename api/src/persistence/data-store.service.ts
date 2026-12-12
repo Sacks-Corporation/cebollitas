@@ -21,6 +21,7 @@ export const COLLECTIONS = [
   'events',
   'trips',
   'votes',
+  'emails',
 ] as const;
 export type CollectionName = (typeof COLLECTIONS)[number];
 
@@ -76,6 +77,9 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
   }
   get votesRepo(): Repository<Dict[]> {
     return this.repos.votes;
+  }
+  get emailsRepo(): Repository<Dict[]> {
+    return this.repos.emails;
   }
 
   /** Allowed users, backfilling a missing `id`, `roles`, `nickname` or `photoId` (and persisting the fix). */
