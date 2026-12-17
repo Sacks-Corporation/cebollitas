@@ -11,7 +11,31 @@ export type User = {
   name: string
   email: string
   roles: RoleCode[]
+  nickname?: string | null
+  photoId?: string | null
 }
+
+export type UserProfileInfo = {
+  /** null when the user is not ranked. */
+  rank: number | null
+  totalRanked: number
+  points: number
+  attendance: number
+  absences: number
+  organizations: number
+}
+
+export type UserProfile = {
+  id: string
+  fullName: string
+  email: string
+  photoId: string | null
+  nickname: string | null
+  roles: RoleCode[]
+  info: UserProfileInfo
+}
+
+export type MeResponse = { user: UserProfile }
 
 export type EventType = 'regular' | 'extended' | 'monthly_event' | 'trip' | 'sports_bonus'
 
@@ -21,6 +45,7 @@ export type Match = {
   id: string
   userId: string
   playerName: string
+  nickname?: string | null
   date: string
   result: MatchResult
   goals: number | null
@@ -44,6 +69,8 @@ export type MatchUpdatePayload = {
 export type PlayerStats = {
   userId: string
   playerName: string
+  nickname?: string | null
+  photoId?: string | null
   played: number
   won: number
   drawn: number
@@ -55,6 +82,8 @@ export type PlayerStats = {
 export type PlayerWorldCups = {
   userId: string
   playerName: string
+  nickname?: string | null
+  photoId?: string | null
   worldCups: number
 }
 
@@ -76,6 +105,8 @@ export type CebollitasMatch = {
   figura: string | null
   organizerId: string
   organizerName: string
+  organizerNickname?: string | null
+  organizerPhotoId?: string | null
   creatorId: string
   createdAt: string
   updatedAt: string
@@ -111,6 +142,8 @@ export type Event = {
 export type RankingRow = {
   userId: string
   name: string
+  nickname?: string | null
+  photoId?: string | null
   totalPoints: number
   attendancePercentage: number
   absences: number
@@ -120,11 +153,15 @@ export type MonthlyEventCard = {
   month: number
   organizerName: string
   event: Event | null
+  /** Average of the event's votes (one decimal); absent until the API ships it. */
+  generalAverage?: number | null
 }
 
 export type UserRef = {
   id: string
   name: string
+  nickname?: string | null
+  photoId?: string | null
 }
 
 export type Trip = {

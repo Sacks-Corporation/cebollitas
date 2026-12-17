@@ -20,9 +20,9 @@ export function TopProgressBar() {
       role="progressbar"
       aria-busy="true"
       aria-label="Cargando"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 animate-progress-fade-in overflow-hidden bg-argentina-celeste/20"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 animate-progress-fade-in overflow-hidden bg-primary-400/20"
     >
-      <div className="h-full w-1/3 animate-progress-slide bg-argentina-celeste" />
+      <div className="h-full w-1/3 animate-progress-slide bg-primary-400" />
     </div>
   )
 }

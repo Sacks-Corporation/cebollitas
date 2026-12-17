@@ -29,6 +29,7 @@ COLLECTIONS = [
     "events",
     "trips",
     "votes",
+    "emails",
 ]
 
 

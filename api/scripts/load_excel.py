@@ -174,10 +174,25 @@ def main() -> None:
 
     # 2. Users
     print("\n[2/5] Building users...")
-    allowed_users = [
-        {"id": info["id"], "name": info["name"], "email": info["email"]}
-        for info in USERS_BY_NICK.values()
-    ]
+    # Preserve fields managed outside this loader (roles, nickname, photoId) when
+    # the user already exists in the current file.
+    users_path = DATA_DIR / "allowed_users.json"
+    existing_users = {}
+    if users_path.exists():
+        existing_users = {
+            u["id"]: u for u in json.loads(users_path.read_text(encoding="utf-8")) if u.get("id")
+        }
+    allowed_users = []
+    for info in USERS_BY_NICK.values():
+        previous = existing_users.get(info["id"], {})
+        allowed_users.append({
+            "id": info["id"],
+            "name": info["name"],
+            "email": info["email"],
+            "roles": previous.get("roles") or ["CEBOLLITAS"],
+            "nickname": previous.get("nickname"),
+            "photoId": previous.get("photoId"),
+        })
     for u in allowed_users:
         print(f"  {u['name']:<30} {u['id']}")
 

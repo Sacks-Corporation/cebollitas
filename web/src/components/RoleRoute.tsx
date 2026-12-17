@@ -26,7 +26,7 @@ export function RoleRoute({ roles }: { roles: RoleCode[] }) {
   }
 
   return (
-    <section className="rounded-lg bg-argentina-celeste/10 p-6 text-center dark:bg-argentina-navy">
+    <section className="rounded-lg bg-primary-400/10 p-6 text-center">
       {es.noAccess}
     </section>
   )

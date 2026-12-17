@@ -36,6 +36,8 @@ function useTripInvalidation() {
   return () => {
     void queryClient.invalidateQueries({ queryKey: qk.trips.all, refetchType: 'all' })
     void queryClient.invalidateQueries({ queryKey: qk.rankings, refetchType: 'all' })
+    // Profile stats and "my events" depend on the same data.
+    void queryClient.invalidateQueries({ queryKey: qk.me })
   }
 }
 
