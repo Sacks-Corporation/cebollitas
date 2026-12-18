@@ -1,10 +1,12 @@
 import { ExecutionContext, HttpException } from '@nestjs/common';
 import { BackofficeGuard } from '../../common/auth/guards';
 import { createAccessToken } from '../../common/auth/tokens';
+import { EmailsController } from './emails.controller';
 import { BrevoClient, EmailProviderError } from './brevo.client';
-import { AnnouncementCreate, serializeEmail } from './emails.schemas';
+import { AnnouncementCreate, serializeEmail, SiteRenewalCreate } from './emails.schemas';
 import { EmailsService } from './emails.service';
 import { renderAnnouncement } from './templates/announcement.template';
+import { renderSiteRenewal, SITE_URL } from './templates/site-renewal.template';
 
 const detailOf = async (fn: () => unknown) => {
   try {
@@ -52,6 +54,36 @@ describe('renderAnnouncement', () => {
 
   it('includes the signature', () => {
     expect(renderAnnouncement({ title: 'T', message: 'M' })).toContain('La administración de Cebollitas');
+  });
+});
+
+describe('SiteRenewalCreate', () => {
+  it('defaults the subject when omitted', () => {
+    const result = SiteRenewalCreate.safeParse({});
+    expect(result.success && result.data.subject).toBe('Nos estamos renovando');
+  });
+
+  it('strips a custom subject', () => {
+    const result = SiteRenewalCreate.safeParse({ subject: '  Novedades  ' });
+    expect(result.success && result.data.subject).toBe('Novedades');
+  });
+
+  it('rejects blank and too long subjects', () => {
+    expect(SiteRenewalCreate.safeParse({ subject: '   ' }).success).toBe(false);
+    expect(SiteRenewalCreate.safeParse({ subject: '' }).success).toBe(false);
+    expect(SiteRenewalCreate.safeParse({ subject: 'a'.repeat(151) }).success).toBe(false);
+  });
+});
+
+describe('renderSiteRenewal', () => {
+  it('contains the title, copy, signature and site URLs', () => {
+    const html = renderSiteRenewal();
+    expect(html).toContain('<title>Nos estamos renovando</title>');
+    expect(html).toContain('Así que entren al nuevo sitio loco.');
+    expect(html).toContain('La Administración de Cebollitas y Claude');
+    expect(html).toContain(`href="${SITE_URL}/"`);
+    expect(html).toContain(`${SITE_URL}/email/hero-rings.png`);
+    expect(html).not.toContain('${');
   });
 });
 
@@ -129,6 +161,58 @@ describe('EmailsService', () => {
     const result = await detailOf(() => service.sendAnnouncement(payload, 'x'));
     expect(result).toEqual({ status: 400, detail: 'No hay destinatarios para enviar el correo.' });
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe('EmailsService.sendSiteRenewal', () => {
+  const users = [
+    { id: 'u1', name: 'A', email: 'a@x.com', roles: ['CEBOLLITAS'] },
+    { id: 'u2', name: 'B', email: 'b@x.com', roles: ['FUTBOL'] },
+    { id: 'u3', name: 'C', email: '', roles: ['CEBOLLITAS'] },
+  ];
+
+  function setup() {
+    const stored: Record<string, unknown>[] = [];
+    const store = {
+      getAllowedUsers: jest.fn().mockResolvedValue(users),
+      emailsRepo: {
+        read: jest.fn().mockImplementation(async () => [...stored]),
+        write: jest.fn().mockImplementation(async (data: Record<string, unknown>[]) => {
+          stored.length = 0;
+          stored.push(...data);
+        }),
+      },
+    };
+    const send = jest.fn<Promise<unknown>, [{ subject: string; recipients: { email: string }[] }]>(async () => ({
+      dryRun: true,
+      messageIds: [],
+    }));
+    const service = new EmailsService(store as never, { send } as unknown as BrevoClient);
+    return { service, send };
+  }
+
+  it('stores type SiteRenewal, uses the default subject and never stores addresses', async () => {
+    const { service, send } = setup();
+    const record = await service.sendSiteRenewal({ subject: 'Nos estamos renovando' }, 'admin-1');
+    expect(send.mock.calls[0][0].recipients.map((r) => r.email)).toEqual(['a@x.com']);
+    expect(send.mock.calls[0][0].subject).toBe('Nos estamos renovando');
+    expect(record).toMatchObject({ type: 'SiteRenewal', status: 'DRY_RUN', recipientsCount: 1, createdBy: 'admin-1' });
+    expect(record.html).toContain(SITE_URL);
+    expect(record.html).toContain('Nos estamos renovando');
+    expect(JSON.stringify(record)).not.toContain('a@x.com');
+  });
+
+  it('uses a custom subject', async () => {
+    const { service, send } = setup();
+    await service.sendSiteRenewal({ subject: 'Hola' }, 'admin-1');
+    expect(send.mock.calls[0][0].subject).toBe('Hola');
+  });
+});
+
+describe('site-renewal route auth', () => {
+  it('is protected by the backoffice guard', () => {
+    const guards = Reflect.getMetadata('__guards__', EmailsController.prototype.sendSiteRenewal) as unknown[];
+    expect(guards).toContain(BackofficeGuard);
   });
 });
 

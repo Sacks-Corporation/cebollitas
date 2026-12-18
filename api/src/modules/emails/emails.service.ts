@@ -5,7 +5,7 @@ import { pyUtcNowIso } from '../../common/py-compat';
 import { ROLE_CEBOLLITAS } from '../../core/roles.service';
 import { DataStoreService, Dict } from '../../persistence/data-store.service';
 import { BrevoClient, EmailProviderError, EmailRecipient } from './brevo.client';
-import { AnnouncementInput, EmailStatus, EmailType } from './emails.schemas';
+import { AnnouncementInput, EmailStatus, EmailType, SiteRenewalInput } from './emails.schemas';
 import { EMAIL_TEMPLATES } from './templates';
 
 export interface SendEmailInput {
@@ -69,6 +69,13 @@ export class EmailsService {
     const recipients = await this.cebollitasRecipients();
     const html = EMAIL_TEMPLATES.Announcement({ title: payload.title, message: payload.message });
     return this.sendEmail({ type: 'Announcement', subject: payload.subject, html, recipients, createdBy });
+  }
+
+  /** Sends the fixed "Nos estamos renovando" email to every CEBOLLITAS user that has an email. */
+  async sendSiteRenewal(payload: SiteRenewalInput, createdBy: string): Promise<Dict> {
+    const recipients = await this.cebollitasRecipients();
+    const html = EMAIL_TEMPLATES.SiteRenewal();
+    return this.sendEmail({ type: 'SiteRenewal', subject: payload.subject, html, recipients, createdBy });
   }
 
   private async cebollitasRecipients(): Promise<EmailRecipient[]> {
