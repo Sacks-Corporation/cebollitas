@@ -2,9 +2,10 @@ import { z } from 'zod';
 import { opt, serializeDatetime } from '../../common/serialize';
 import { FieldError, pyModel, pyStr } from '../../common/validation/py-schema';
 import { Dict } from '../../persistence/data-store.service';
+import { SITE_RENEWAL_DEFAULT_SUBJECT } from './templates/site-renewal.template';
 
 /** Email types. Add a type here, a template in `templates/` and a service method. */
-export const EMAIL_TYPES = ['Announcement'] as const;
+export const EMAIL_TYPES = ['Announcement', 'SiteRenewal'] as const;
 export type EmailType = (typeof EMAIL_TYPES)[number];
 
 export const EMAIL_STATUSES = ['SENT', 'FAILED', 'DRY_RUN'] as const;
@@ -27,6 +28,17 @@ export type AnnouncementInput = { [K in keyof typeof announcementShape]: z.outpu
 export const AnnouncementCreate = pyModel(announcementShape, {
   name: 'AnnouncementCreate',
   fieldValidators: { subject: stripText, title: stripText, message: stripText },
+});
+
+const siteRenewalShape = {
+  subject: pyStr({ minLength: 1, maxLength: 150, default: SITE_RENEWAL_DEFAULT_SUBJECT }),
+};
+
+export type SiteRenewalInput = { [K in keyof typeof siteRenewalShape]: z.output<(typeof siteRenewalShape)[K]> };
+
+export const SiteRenewalCreate = pyModel(siteRenewalShape, {
+  name: 'SiteRenewalCreate',
+  fieldValidators: { subject: stripText },
 });
 
 /** Response model: the rendered HTML and provider ids are not echoed. */
