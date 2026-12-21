@@ -258,16 +258,31 @@ def main() -> None:
         nick = NICK_BY_NAME.get(name_by_id.get(m["userId"], ""), m["userId"])
         return f"{nick} {m['date']} {m.get('stadium') or '-'} ({m['result']}, {m['goals']}g)"
 
-    # Sheet -> DB: keys only in the sheet.
-    to_insert = [sheet_by_key[k] for k in sheet_by_key.keys() - db_by_key.keys()]
+    # Sheet -> DB: keys only in the sheet. A match edited in the app keeps its
+    # old id but gets a new natural key, so the Sheet row it came from would
+    # map to an id that already exists in the DB. Report those as conflicts
+    # instead of inserting them (inserting would hit a duplicate _id).
+    db_ids = {m.get("id") for m in db_matches}
+    to_insert = []
+    for k in sheet_by_key.keys() - db_by_key.keys():
+        m = sheet_by_key[k]
+        if m["id"] in db_ids:
+            report.conflicts.append(
+                f"{_label(k, m)}  Sheet row matches DB id {m['id']} with different user/date/stadium (edited in the app?)"
+            )
+            continue
+        to_insert.append(m)
     for m in to_insert:
         report.inserted_db.append(_label(_natural_key(m["userId"], _parse_date(m["date"]), m["stadium"]), m))
 
     # DB -> Sheet: keys only in the DB.
     to_append_keys = db_by_key.keys() - sheet_by_key.keys()
     append_rows: list[list] = []
+    sheet_ids = {m["id"] for m in sheet_by_key.values()}
     for k in to_append_keys:
         m = db_by_key[k]
+        if m.get("id") in sheet_ids:
+            continue  # same match edited in the app; already reported as a conflict
         nick = NICK_BY_NAME.get(name_by_id.get(m["userId"], ""))
         if nick is None:
             report.warnings.append(f"DB match {m.get('id')}: user has no Sheet nickname, not appended")
