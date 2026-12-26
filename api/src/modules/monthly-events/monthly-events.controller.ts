@@ -34,7 +34,10 @@ export class MonthlyEventsController {
     const averages = await this.votes.getVoteAveragesByEvent();
     const cards = [];
     for (let month = 1; month <= 12; month++) {
-      const event = events.find((item) => item.eventType === 'monthly_event' && isoMonth(item.date) === month);
+      // `assignedMonth` is present only in imported historical events held outside their month.
+      const event = events.find(
+        (item) => item.eventType === 'monthly_event' && (item.assignedMonth ?? isoMonth(item.date)) === month,
+      );
       const average = event ? averages[event.id] : undefined;
       const key = String(month);
       cards.push({

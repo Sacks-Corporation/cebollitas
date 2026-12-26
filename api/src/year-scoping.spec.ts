@@ -191,6 +191,17 @@ describe('year scoping (HTTP)', () => {
       expect(await ids('/api/cebollitas-matches')).toEqual(['c27']);
     });
 
+    it('places an imported monthly event in its assignedMonth instead of its date month', async () => {
+      const february = '2026-02-15';
+      write('events', [
+        { ...event('january', february, 'monthly_event'), assignedMonth: 1 },
+        event('february', '2026-02-09', 'monthly_event'),
+      ]);
+      const cards = await get('/api/monthly-events', '2026');
+      expect(cards.map((card: any) => card.event?.id ?? null).slice(0, 3)).toEqual(['january', 'february', null]);
+      expect(cards[0].event.date).toBe(february);
+    });
+
     it('computes player stats over the year only', async () => {
       for (const year of ['2026', '2027']) {
         const row = (await get('/api/matches/stats', year)).find((item: any) => item.userId === 'u1');

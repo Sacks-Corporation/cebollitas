@@ -83,6 +83,34 @@ describe('computeRankings', () => {
     expect(rows.u2.totalPoints).toBe(15);
   });
 
+  it('adds the extension bonus to attendees who stayed, organizer included', () => {
+    const users = ['u1', 'u2', 'u3', 'u4'].map((id) => ({ id, name: id }));
+    const events = [
+      {
+        id: 'e1',
+        eventType: 'regular',
+        attendeeIds: ['u1', 'u2', 'u3'],
+        organizerId: 'u1',
+        extendedAttendeeIds: ['u1', 'u2', 'u4'],
+      },
+    ];
+    const rows = byUser(computeRankings(users, events));
+    expect(rows.u1.totalPoints).toBe(45);
+    expect(rows.u2.totalPoints).toBe(35);
+    expect(rows.u3.totalPoints).toBe(30);
+    // Listed as extended but not an attendee: earns nothing.
+    expect(rows.u4).toMatchObject({ totalPoints: 0, attendancePercentage: 0, absences: 1 });
+    expect(rows.u2).toMatchObject({ attendancePercentage: 100, absences: 0 });
+  });
+
+  it('keeps points and attendance for events without extendedAttendeeIds', () => {
+    const users = ['u1', 'u2'].map((id) => ({ id, name: id }));
+    const events = [{ id: 'e1', eventType: 'regular', attendeeIds: ['u1', 'u2'], organizerId: 'u1' }];
+    const rows = byUser(computeRankings(users, events));
+    expect(rows.u1).toMatchObject({ totalPoints: 40, attendancePercentage: 100, absences: 0 });
+    expect(rows.u2).toMatchObject({ totalPoints: 30, attendancePercentage: 100, absences: 0 });
+  });
+
   it('sorts by total points desc', () => {
     const users = [
       { id: 'u1', name: 'A', email: 'a@a.com' },
