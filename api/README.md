@@ -50,6 +50,23 @@ scripts/                      offline Python scripts (see below)
   Pydantic's format (`...Z`).
 - Votes use Fernet, so votes encrypted by the old backend still decrypt.
 
+## Year scoping (`X-Year`)
+
+List and aggregate GETs (events, trips, matches, cebollitas matches, monthly
+events, rankings, `users/me`, `users/events`) are scoped by the `X-Year` request
+header: a 4-digit year from 2000 to 2100, defaulting to the current UTC year
+(otherwise 422). By-id reads are not scoped, and records of previous years
+cannot be edited or deleted.
+
+`monthly_assignments` is grouped by year (`{"2026": {"1": name, ...}}`). The API
+also reads the old flat shape as 2026, so migrate existing data in this order:
+
+1. Deploy the API.
+2. Dry run: `python scripts/migrate_monthly_assignments_by_year.py --db <database>`
+3. Apply: the same command with `--apply` (a backup goes to `data/backups/`).
+
+On Mongo, `--db` must equal `MONGODB_DB`.
+
 ## Python scripts (`scripts/`)
 
 Excel loaders, the weekly Google Sheet ↔ Mongo sync (GitHub Actions), and the

@@ -9,6 +9,7 @@ import { isoMonth, pyUtcNowIso } from '../../common/py-compat';
 import { opt, serializeDate } from '../../common/serialize';
 import { pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams, VQuery } from '../../common/validation/request-validation';
+import { assertYearEditable, filterByYear, RequestYear } from '../../common/year';
 import { VoteService } from '../../core/vote.service';
 import { DataStoreService } from '../../persistence/data-store.service';
 import { serializeUserRef } from '../users/users.schemas';
@@ -35,8 +36,11 @@ export class EventsController {
   @Get()
   @Authenticated()
   @ValidateRequest({ query: EventListQuery })
-  async listEvents(@VQuery() query: { month: number | null; type: string | null; attendeeId: string | null }) {
-    let events = await this.store.eventsRepo.read();
+  async listEvents(
+    @VQuery() query: { month: number | null; type: string | null; attendeeId: string | null },
+    @RequestYear() year: number,
+  ) {
+    let events = filterByYear(await this.store.eventsRepo.read(), year);
     if (query.month) events = events.filter((event) => isoMonth(event.date) === query.month);
     if (query.type) events = events.filter((event) => event.eventType === query.type);
     if (query.attendeeId) events = events.filter((event) => (event.attendeeIds ?? []).includes(query.attendeeId));
@@ -116,6 +120,7 @@ export class EventsController {
     if (idx === -1) throw httpError(404, 'Evento no encontrado.');
     const event = events[idx];
     if (event.creatorId !== currentUser.id) throw httpError(403, 'Solo podés editar tus eventos.');
+    assertYearEditable(event.date);
 
     const updated = {
       ...payload,
@@ -136,6 +141,7 @@ export class EventsController {
     const events = await this.store.eventsRepo.read();
     const idx = events.findIndex((item) => item.id === params.event_id);
     if (idx === -1) throw httpError(404, 'Evento no encontrado.');
+    assertYearEditable(events[idx].date);
     events.splice(idx, 1);
     await this.store.eventsRepo.write(events);
 

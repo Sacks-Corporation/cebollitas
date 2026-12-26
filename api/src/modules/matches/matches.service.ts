@@ -8,6 +8,7 @@
  */
 import { Injectable } from '@nestjs/common';
 import { pyRound, pySorted } from '../../common/py-compat';
+import { filterByYear } from '../../common/year';
 import { ROLE_FUTBOL } from '../../core/roles.service';
 import { UserDirectoryService } from '../../core/user-directory.service';
 import { PublicUser, toPublicUser } from '../users/users.schemas';
@@ -16,7 +17,7 @@ import { DataStoreService, Dict } from '../../persistence/data-store.service';
 const AXEL_ID = '13e75b34-e46a-57c2-aaad-0ccd39b8e488';
 
 // Manual world cup adjustments by calendar year -> {userId: bonus}. Applied only
-// for the current year, so they don't carry over to future seasons.
+// when that year is requested, so they don't carry over to other seasons.
 export const WORLD_CUP_BONUSES: Record<number, Record<string, number>> = {
   2026: { [AXEL_ID]: 1 },
 };
@@ -68,6 +69,10 @@ export class MatchesService {
     return (await this.store.getAllowedUsers()).filter((user) => (user.roles ?? []).includes(ROLE_FUTBOL));
   }
 
+  private async matchesOf(year: number): Promise<Dict[]> {
+    return filterByYear(await this.store.getMatches(), year);
+  }
+
   private groupByUser(matches: Dict[]): Map<string, Dict[]> {
     const grouped = new Map<string, Dict[]>();
     for (const match of matches) {
@@ -90,17 +95,17 @@ export class MatchesService {
     return this.attachPlayer(match, profiles);
   }
 
-  /** All matches, most recent first, with the player's resolved name. */
-  async listMatches(): Promise<Dict[]> {
+  /** The year's matches, most recent first, with the player's resolved name. */
+  async listMatches(year: number): Promise<Dict[]> {
     const profiles = await this.directory.getPublicProfiles();
-    const matches = pySorted(await this.store.getMatches(), (match) => [match.date ?? ''], true);
+    const matches = pySorted(await this.matchesOf(year), (match) => [match.date ?? ''], true);
     return matches.map((match) => this.attachPlayer(match, profiles));
   }
 
   /** Per-player stats for every FUTBOL user (players without matches included), sorted by name. */
-  async listPlayerStats(): Promise<Dict[]> {
+  async listPlayerStats(year: number): Promise<Dict[]> {
     const players = await this.futbolPlayers();
-    const matchesByUser = this.groupByUser(await this.store.getMatches());
+    const matchesByUser = this.groupByUser(await this.matchesOf(year));
 
     const stats = players.map((player) => {
       const { nickname, photoId } = toPublicUser(player);
@@ -118,10 +123,10 @@ export class MatchesService {
   }
 
   /** Per-FUTBOL-user world cup count, sorted by count desc then name. */
-  async listWorldCups(): Promise<Dict[]> {
+  async listWorldCups(year: number): Promise<Dict[]> {
     const players = await this.futbolPlayers();
-    const matchesByUser = this.groupByUser(await this.store.getMatches());
-    const bonuses = WORLD_CUP_BONUSES[new Date().getUTCFullYear()] ?? {};
+    const matchesByUser = this.groupByUser(await this.matchesOf(year));
+    const bonuses = WORLD_CUP_BONUSES[year] ?? {};
 
     const result = players.map((player) => {
       const ordered = pySorted(matchesByUser.get(player.id) ?? [], (match) => [match.date ?? '']);

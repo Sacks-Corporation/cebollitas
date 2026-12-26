@@ -71,7 +71,7 @@ describe("UsersService.getMe", () => {
       [],
       [row("u2", 300), row("u1", 200, 80, 1), row("u3", 100)],
     );
-    const { user } = await service.getMe(identity);
+    const { user } = await service.getMe(identity, 2026);
     expect(user.info).toEqual({
       rank: 2,
       totalRanked: 3,
@@ -91,18 +91,16 @@ describe("UsersService.getMe", () => {
 
   it("counts organizations by organizerId, not creatorId", async () => {
     const events = [
-      { id: "e1", organizerId: "u1", creatorId: "u2" },
-      { id: "e2", organizerId: "u2", creatorId: "u1" },
-      { id: "e3", organizerId: "u1", creatorId: "u1" },
+      { id: "e1", date: "2026-01-01", organizerId: "u1", creatorId: "u2" },
+      { id: "e2", date: "2026-01-02", organizerId: "u2", creatorId: "u1" },
+      { id: "e3", date: "2026-01-03", organizerId: "u1", creatorId: "u1" },
     ];
-    const { user } = await build(users, events, [row("u1", 10)]).getMe(
-      identity,
-    );
+    const { user } = await build(users, events, [row("u1", 10)]).getMe(identity, 2026);
     expect(user.info.organizations).toBe(2);
   });
 
   it("returns rank null and zeroed stats when the user has no ranking row", async () => {
-    const { user } = await build(users, [], [row("u2", 300)]).getMe(identity);
+    const { user } = await build(users, [], [row("u2", 300)]).getMe(identity, 2026);
     expect(user.info).toEqual({
       rank: null,
       totalRanked: 1,
@@ -118,13 +116,13 @@ describe("UsersService.getMe", () => {
       id: "u2",
       email: "u2@x.com",
       name: "User Two",
-    });
+    }, 2026);
     expect(user.nickname).toBeNull();
     expect(user.photoId).toBeNull();
   });
 
   it("falls back to the token identity when the user is not stored", async () => {
-    const { user } = await build([], [], []).getMe(identity);
+    const { user } = await build([], [], []).getMe(identity, 2026);
     expect(user).toMatchObject({
       id: "u1",
       fullName: "User One",
@@ -174,7 +172,7 @@ describe("UsersService.getMyEvents", () => {
         organizerId: "u1",
       },
     ];
-    const result = await build([], events, []).getMyEvents(identity);
+    const result = await build([], events, []).getMyEvents(identity, 2026);
     expect(result.map((event) => event.id)).toEqual(["c", "d", "a"]);
     expect(result[0]).toHaveProperty("voteAverage", null);
   });
@@ -207,7 +205,7 @@ describe("UsersService.updateMe", () => {
       new EventsService(store as unknown as DataStoreService),
     );
 
-    await service.updateMe(identity, null, null);
+    await service.updateMe(identity, null, null, 2026);
     expect(storedUsers[0]).toMatchObject({ nickname: null, photoId: null });
   });
 
@@ -230,7 +228,7 @@ describe("UsersService.updateMe", () => {
       new EventsService(store as unknown as DataStoreService),
     );
 
-    await service.updateMe(identity, "  Alias  ", undefined);
+    await service.updateMe(identity, "  Alias  ", undefined, 2026);
 
     expect(storedUsers[0]).toMatchObject({ nickname: "Alias", photoId: "photo" });
   });
@@ -254,7 +252,7 @@ describe("UsersService.updateMe", () => {
       new EventsService(store as unknown as DataStoreService),
     );
 
-    await service.updateMe(identity, undefined, "new-photo");
+    await service.updateMe(identity, undefined, "new-photo", 2026);
 
     expect(storedUsers[0]).toMatchObject({ nickname: "Alias", photoId: "new-photo" });
   });

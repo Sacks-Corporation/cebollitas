@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { CurrentUserData } from '../../common/auth/current-user';
 import { httpError } from '../../common/http-errors';
 import { isoMonth, pyUtcNowIso } from '../../common/py-compat';
+import { filterByYear, yearOf } from '../../common/year';
 import { DataStoreService, Dict } from '../../persistence/data-store.service';
 import { EventInput, MIN_ATTENDEES_MSG, MIN_EVENT_ATTENDEES } from '../events/events.schemas';
 
@@ -11,8 +12,8 @@ import { EventInput, MIN_ATTENDEES_MSG, MIN_EVENT_ATTENDEES } from '../events/ev
 export class MonthlyEventsService {
   constructor(private readonly store: DataStoreService) {}
 
-  async resolveAssignedOrganizer(month: number): Promise<Dict | undefined> {
-    const assignments = await this.store.monthlyAssignmentsRepo.read();
+  async resolveAssignedOrganizer(year: number, month: number): Promise<Dict | undefined> {
+    const assignments = await this.store.getMonthlyAssignments(year);
     const assignedName = assignments[String(month)];
     if (!assignedName) return undefined;
     return (await this.store.getAllowedUsers()).find((user) => user.name === assignedName);
@@ -40,7 +41,8 @@ export class MonthlyEventsService {
     if (payload.attendeeIds.length < MIN_EVENT_ATTENDEES) throw httpError(400, MIN_ATTENDEES_MSG);
     this.assertMonthlyPayloadComplete(payload);
 
-    const assignments = await this.store.monthlyAssignmentsRepo.read();
+    const year = yearOf(payload.date)!;
+    const assignments = await this.store.getMonthlyAssignments(year);
     const assignedName = assignments[String(month)];
     if (!assignedName) throw httpError(404, 'No hay organizador asignado para este mes.');
 
@@ -54,7 +56,9 @@ export class MonthlyEventsService {
     }
 
     const events = await this.store.eventsRepo.read();
-    const exists = events.some((item) => item.eventType === 'monthly_event' && isoMonth(item.date) === month);
+    const exists = filterByYear(events, year).some(
+      (item) => item.eventType === 'monthly_event' && isoMonth(item.date) === month,
+    );
     if (exists) throw httpError(400, 'Ese mes ya tiene evento del mes.');
 
     const now = pyUtcNowIso();

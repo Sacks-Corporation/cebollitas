@@ -8,6 +8,7 @@
  */
 import { Injectable } from '@nestjs/common';
 import { pySorted } from '../../common/py-compat';
+import { filterByYear } from '../../common/year';
 import { ROLE_FUTBOL } from '../../core/roles.service';
 import { UserDirectoryService } from '../../core/user-directory.service';
 import { DataStoreService, Dict } from '../../persistence/data-store.service';
@@ -43,10 +44,11 @@ export class CebollitasMatchesService {
     return this.attachOrganizer(match, await this.directory.getPublicProfiles());
   }
 
-  /** All cebollitas matches, most recent first, with the organizer name resolved. */
-  async listMatches(): Promise<Dict[]> {
+  /** The year's cebollitas matches, most recent first, with the organizer name resolved. */
+  async listMatches(year: number): Promise<Dict[]> {
     const profiles = await this.directory.getPublicProfiles();
-    const matches = pySorted(await this.store.getCebollitasMatches(), (match) => [match.date ?? ''], true);
+    const ofYear = filterByYear(await this.store.getCebollitasMatches(), year);
+    const matches = pySorted(ofYear, (match) => [match.date ?? ''], true);
     return matches.map((match) => this.attachOrganizer(match, profiles));
   }
 }

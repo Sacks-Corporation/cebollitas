@@ -6,6 +6,7 @@ import { isoMonth, pyRound, pyUtcNowIso } from '../../common/py-compat';
 import { AcceptUploads, requireUploadedFile } from '../../common/upload';
 import { pyInt, pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams } from '../../common/validation/request-validation';
+import { assertYearEditable, filterByYear, RequestYear, yearOf } from '../../common/year';
 import { ImageService } from '../../core/image.service';
 import { RolesService } from '../../core/roles.service';
 import { VoteService } from '../../core/vote.service';
@@ -27,9 +28,9 @@ export class MonthlyEventsController {
   ) {}
 
   @Get()
-  async listMonthlyEvents() {
-    const assignments = await this.store.monthlyAssignmentsRepo.read();
-    const events = await this.store.eventsRepo.read();
+  async listMonthlyEvents(@RequestYear() year: number) {
+    const assignments = await this.store.getMonthlyAssignments(year);
+    const events = filterByYear(await this.store.eventsRepo.read(), year);
     const averages = await this.votes.getVoteAveragesByEvent();
     const cards = [];
     for (let month = 1; month <= 12; month++) {
@@ -81,12 +82,13 @@ export class MonthlyEventsController {
     const event = events[idx];
     if (event.eventType !== 'monthly_event') throw httpError(400, 'No es un evento del mes.');
 
-    const assignedUser = await this.monthly.resolveAssignedOrganizer(isoMonth(event.date));
+    const assignedUser = await this.monthly.resolveAssignedOrganizer(yearOf(event.date)!, isoMonth(event.date));
     const isCreator = event.creatorId === currentUser.id;
     const isAssigned = assignedUser !== undefined && assignedUser.id === currentUser.id;
     if (!(isCreator || isAssigned || (await this.roles.isAdmin(currentUser)))) {
       throw httpError(403, 'No tenés permisos para editar este evento.');
     }
+    assertYearEditable(event.date);
 
     const updated = {
       ...payload,
