@@ -88,8 +88,8 @@ export const palette = {
   // Cebollitas pitch: team chips and the figura star
   pitch: { team1: { bg: '#BFD9F2', ink: '#1F3550' }, team2: { bg: '#D9CCF5', ink: '#3F2A7A' }, star: '#C98A12' },
 
-  // Highlighted stat (average score card)
-  highlight: { bg: '#FFF4DB', ink: '#6B4600' },
+  // Highlighted stat (average score card) and header year stepper
+  highlight: { bg: '#FFF4DB', ink: '#6B4600', border: '#FBE6B8' },
 
   // Podium
   podium: {
@@ -178,7 +178,7 @@ export const darkPalette = {
   pitch: { team1: { bg: '#9CC3E8', ink: '#0F1724' }, team2: { bg: '#3B3168', ink: '#DCD0FA' }, star: '#E8B04A' },
 
   // Highlighted stat (average score card)
-  highlight: { bg: '#2F2614', ink: '#F5CD7A' },
+  highlight: { bg: '#2F2614', ink: '#F5CD7A', border: '#4A3B18' },
 
   // Podium
   podium: {

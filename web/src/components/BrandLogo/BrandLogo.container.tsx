@@ -6,6 +6,7 @@ export type BrandLogoContainerProps = {
   showWordmark?: boolean
   className?: string
   markClassName?: string
+  wordmarkClassName?: string
 }
 
 export function BrandLogoContainer({ size = 'sm', showWordmark = true, ...props }: BrandLogoContainerProps) {

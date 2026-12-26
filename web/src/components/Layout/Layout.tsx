@@ -8,6 +8,8 @@ import { DesktopNav, MobileNav } from '../NavMenu'
 import { Footer } from '../Footer'
 import { ThemeToggle } from '../ThemeToggle'
 import { TopProgressBar } from '../TopProgressBar'
+import { PastYearNotice } from './PastYearNotice'
+import { YearStepper } from './YearStepper'
 
 export type LayoutProps = {
   children: ReactNode
@@ -39,23 +41,29 @@ export function Layout({ children, menuOpen, version, onToggleMenu, onCloseMenu,
     <div className="app-backdrop flex min-h-screen flex-col">
       <TopProgressBar />
       <header className="sticky top-0 z-[70] px-4 pt-4">
-        <div className="relative mx-auto max-w-[1152px]">
-          <div className="flex items-center justify-between gap-3 rounded-[26px] border border-app-border-soft bg-app-surface/80 py-2 pl-3.5 pr-2 shadow-header backdrop-blur-[16px]">
-            <Link
-              to="/rankings"
-              onClick={onCloseMenu}
-              className={`group rounded-full py-1 ${focusRing}`}
-            >
-              <BrandLogo
-                size="sm"
-                showWordmark
-                markClassName="transition-transform duration-500 ease-[cubic-bezier(.3,1.4,.5,1)] group-hover:-rotate-90"
-              />
-            </Link>
+        {/* z-10: the menus that open from the bar must stay above PastYearNotice. */}
+        <div className="relative z-10 mx-auto max-w-[1152px]">
+          <div className="flex items-center justify-between gap-2 rounded-[26px] border border-app-border-soft bg-app-surface/80 py-2 pl-3.5 pr-2 shadow-header backdrop-blur-[16px] sm:gap-3">
+            <div className="flex items-center gap-3.5">
+              <Link
+                to="/rankings"
+                onClick={onCloseMenu}
+                className={`group rounded-full py-1 ${focusRing}`}
+              >
+                {/* The wordmark stays readable by screen readers when narrow screens hide it. */}
+                <BrandLogo
+                  size="sm"
+                  showWordmark
+                  markClassName="transition-transform duration-500 ease-[cubic-bezier(.3,1.4,.5,1)] group-hover:-rotate-90"
+                  wordmarkClassName="max-[440px]:sr-only"
+                />
+              </Link>
+              <YearStepper />
+            </div>
 
             <DesktopNav />
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
               <ThemeToggle />
               <LogoutButton onLogout={onLogout} className="hidden h-[38px] lg:flex" />
               <button
@@ -77,6 +85,7 @@ export function Layout({ children, menuOpen, version, onToggleMenu, onCloseMenu,
             </nav>
           ) : null}
         </div>
+        <PastYearNotice />
       </header>
 
       <main className="mx-auto w-full max-w-[1152px] flex-1 px-4 pb-14 pt-10">{children}</main>

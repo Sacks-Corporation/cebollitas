@@ -3,9 +3,11 @@ import { useMemo, useState } from 'react'
 import { es } from '../../i18n/es'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
+import { useYear } from '../../contexts/YearContext'
 import { useCreateTrip, useDeleteTrip, useTrips, useUpdateTrip } from '../../hooks/useTrips'
 import { useUsers } from '../../hooks/useUsers'
 import { buildMemberMap } from '../../lib/avatars'
+import { isPastRecord } from '../../lib/year'
 import type { Trip } from '../../types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { TripModal } from '../../components/TripModal'
@@ -14,6 +16,7 @@ import { TripEventPage } from './TripEventPage'
 export function TripEventPageContainer() {
   const { user, isAdmin } = useAuth()
   const { showToast } = useToast()
+  const { selectedYear, isPastYear } = useYear()
   const { data: trips = [], isLoading: tripsLoading } = useTrips()
   const { data: users = [], isLoading: usersLoading } = useUsers()
   const createTrip = useCreateTrip()
@@ -29,8 +32,8 @@ export function TripEventPageContainer() {
   // Trips seeded before the ABM existed have no creator, so only admins can edit those.
   const rows = trips.map((trip) => ({
     trip,
-    canEdit: isAdmin || (Boolean(trip.creatorId) && trip.creatorId === user?.id),
-    canDelete: isAdmin,
+    canEdit: !isPastRecord(trip.endDate) && (isAdmin || (Boolean(trip.creatorId) && trip.creatorId === user?.id)),
+    canDelete: !isPastRecord(trip.endDate) && isAdmin,
   }))
 
   return (
@@ -39,6 +42,8 @@ export function TripEventPageContainer() {
         isLoading={tripsLoading || usersLoading}
         rows={rows}
         members={members}
+        canCreate={!isPastYear}
+        emptyMessage={isPastYear ? es.tripsEmptyPast.replace('{year}', String(selectedYear)) : es.tripsEmpty}
         onCreate={() => {
           setEditingTrip(undefined)
           setShowModal(true)

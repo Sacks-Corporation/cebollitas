@@ -3,12 +3,14 @@ import { useMemo, useState } from 'react'
 import { es } from '../../i18n/es'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
+import { useYear } from '../../contexts/YearContext'
 import { useDeleteEvent } from '../../hooks/useEvents'
 import { useCreateMonthlyEvent, useMonthlyEvents, useUpdateMonthlyEvent } from '../../hooks/useMonthlyEvents'
 import { useUsers } from '../../hooks/useUsers'
 import { useHasVotedMany } from '../../hooks/useVotes'
 import { buildMemberMap } from '../../lib/avatars'
 import { canVoteEvent } from '../../lib/votes'
+import { currentYear, isPastRecord } from '../../lib/year'
 import type { Event, MonthlyEventCard } from '../../types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { MonthlyEventDetailModal } from '../../components/MonthlyEventDetailModal'
@@ -19,6 +21,7 @@ import { MonthlyEventModal, type MonthlyEventSubmitValues } from './MonthlyEvent
 export function MonthlyEventPageContainer() {
   const { user, isAdmin } = useAuth()
   const { showToast } = useToast()
+  const { selectedYear, isPastYear } = useYear()
   const { data: cards = [], isLoading: cardsLoading } = useMonthlyEvents()
   const { data: users = [], isLoading: usersLoading } = useUsers()
   const createMonthlyEvent = useCreateMonthlyEvent()
@@ -36,7 +39,8 @@ export function MonthlyEventPageContainer() {
     [cards],
   )
   const votedStatus = useHasVotedMany(eventIds)
-  const currentMonth = new Date().getMonth() + 1
+  // UTC like the year. No month is "current" outside the current year.
+  const currentMonth = selectedYear === currentYear() ? new Date().getUTCMonth() + 1 : null
 
   const editingOrganizerUser = editingCard ? users.find((member) => member.name === editingCard.card.organizerName) : undefined
   const editingOrganizerLabel =
@@ -48,14 +52,15 @@ export function MonthlyEventPageContainer() {
     const isAssignedOrganizer = Boolean(organizerUser && user && organizerUser.id === user.id)
     const isCurrentMonth = card.month === currentMonth
     const isCreator = Boolean(card.event && user && card.event.creatorId === user.id)
+    const isEditable = Boolean(card.event) && !isPastRecord(card.event!.date)
     return {
       card,
       organizer: organizerUser ? members.get(organizerUser.id) : undefined,
       isCurrentMonth,
       showOrganizeNotice: !card.event && isAssignedOrganizer && isCurrentMonth,
-      canCreate: !card.event && (isAdmin || (isAssignedOrganizer && isCurrentMonth)),
-      canEdit: Boolean(card.event) && (isAdmin || isAssignedOrganizer || isCreator),
-      canDelete: isAdmin && Boolean(card.event),
+      canCreate: !isPastYear && !card.event && (isAdmin || (isAssignedOrganizer && isCurrentMonth)),
+      canEdit: isEditable && (isAdmin || isAssignedOrganizer || isCreator),
+      canDelete: isEditable && isAdmin,
       // `votedStatus` is undefined while loading: only offer the vote once we know it was not cast.
       canVote: Boolean(card.event) && canVoteEvent(card.event!, user?.id) && votedStatus[card.event!.id] === false,
     }

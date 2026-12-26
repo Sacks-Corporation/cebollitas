@@ -10,6 +10,7 @@ import { LEGACY_REDIRECTS } from './lib/access'
 import { AuthProvider } from './contexts/AuthContext'
 import { ThemeProvider } from './contexts/ThemeContext'
 import { ToastProvider } from './contexts/ToastContext'
+import { YearProvider } from './contexts/YearContext'
 import { queryClient } from './lib/queryClient'
 import { ProfilePage } from './pages/ProfilePage'
 import { EventsPage } from './pages/EventsPage'
@@ -31,37 +32,39 @@ function App() {
       <GoogleOAuthProvider clientId={googleClientId}>
         <ThemeProvider>
           <ToastProvider>
-            <AuthProvider>
-              <BrowserRouter>
-                <Routes>
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route element={<ProtectedRoute />}>
-                    <Route element={<Layout />}>
-                      <Route element={<RoleRoute roles={['CEBOLLITAS']} />}>
-                        <Route path="/rankings" element={<RankingsPage />} />
-                        <Route path="/events" element={<EventsPage />} />
-                        <Route path="/events/monthly" element={<MonthlyEventPage />} />
-                        <Route path="/events/trips" element={<TripEventPage />} />
-                        <Route path="/events/trips/:tripId" element={<TripDetailPage />} />
+            <YearProvider>
+              <AuthProvider>
+                <BrowserRouter>
+                  <Routes>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route element={<ProtectedRoute />}>
+                      <Route element={<Layout />}>
+                        <Route element={<RoleRoute roles={['CEBOLLITAS']} />}>
+                          <Route path="/rankings" element={<RankingsPage />} />
+                          <Route path="/events" element={<EventsPage />} />
+                          <Route path="/events/monthly" element={<MonthlyEventPage />} />
+                          <Route path="/events/trips" element={<TripEventPage />} />
+                          <Route path="/events/trips/:tripId" element={<TripDetailPage />} />
+                        </Route>
+                        <Route element={<RoleRoute roles={['FUTBOL']} />}>
+                          <Route path="/football/stats" element={<FootballStatsPage />} />
+                          <Route path="/football/matches" element={<FootballMatchesPage />} />
+                          <Route path="/football/world-cups" element={<FootballWorldCupsPage />} />
+                        </Route>
+                        <Route element={<RoleRoute roles={['FUTBOL', 'CEBOLLITAS']} />}>
+                          <Route path="/football/cebollitas-matches" element={<FootballCebollitasMatchesPage />} />
+                        </Route>
+                        <Route path="/profile" element={<ProfilePage />} />
                       </Route>
-                      <Route element={<RoleRoute roles={['FUTBOL']} />}>
-                        <Route path="/football/stats" element={<FootballStatsPage />} />
-                        <Route path="/football/matches" element={<FootballMatchesPage />} />
-                        <Route path="/football/world-cups" element={<FootballWorldCupsPage />} />
-                      </Route>
-                      <Route element={<RoleRoute roles={['FUTBOL', 'CEBOLLITAS']} />}>
-                        <Route path="/football/cebollitas-matches" element={<FootballCebollitasMatchesPage />} />
-                      </Route>
-                      <Route path="/profile" element={<ProfilePage />} />
                     </Route>
-                  </Route>
-                  {Object.entries(LEGACY_REDIRECTS).map(([from, to]) => (
-                    <Route key={from} path={from} element={<Navigate to={to} replace />} />
-                  ))}
-                  <Route path="*" element={<Navigate to="/rankings" replace />} />
-                </Routes>
-              </BrowserRouter>
-            </AuthProvider>
+                    {Object.entries(LEGACY_REDIRECTS).map(([from, to]) => (
+                      <Route key={from} path={from} element={<Navigate to={to} replace />} />
+                    ))}
+                    <Route path="*" element={<Navigate to="/rankings" replace />} />
+                  </Routes>
+                </BrowserRouter>
+              </AuthProvider>
+            </YearProvider>
           </ToastProvider>
         </ThemeProvider>
       </GoogleOAuthProvider>

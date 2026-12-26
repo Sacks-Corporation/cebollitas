@@ -1,4 +1,6 @@
+import { useYear } from '../../contexts/YearContext'
 import { useRankings } from '../../hooks/useRankings'
+import { es } from '../../i18n/es'
 import { displayNameOf, initialsOf, photoUrlOf } from '../../lib/avatars'
 import { RankingsPage } from './RankingsPage'
 import type { PodiumEntry, RankingListEntry } from './RankingsPage'
@@ -10,6 +12,7 @@ const clampPercent = (value: number) => Math.min(100, Math.max(0, value))
 
 export function RankingsPageContainer() {
   const { data: rows = [], isLoading } = useRankings()
+  const { selectedYear, isPastYear } = useYear()
 
   const podium: PodiumEntry[] = rows.slice(0, 3).map((row, index) => ({
     userId: row.userId,
@@ -35,5 +38,13 @@ export function RankingsPageContainer() {
     avatar: (index % AVATAR_COUNT) + 1,
   }))
 
-  return <RankingsPage isLoading={isLoading} isEmpty={rows.length === 0} podium={podium} rest={rest} />
+  return (
+    <RankingsPage
+      isLoading={isLoading}
+      isEmpty={rows.length === 0}
+      emptyMessage={isPastYear ? es.rankingsEmptyPast.replace('{year}', String(selectedYear)) : es.noData}
+      podium={podium}
+      rest={rest}
+    />
+  )
 }

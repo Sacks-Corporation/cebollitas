@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAdminMe } from '../hooks/useAdmin'
 import { useLoginWithGoogle, useMe } from '../hooks/useAuth'
 import { useToast } from './ToastContext'
+import { useYear } from './YearContext'
 import { es } from '../i18n/es'
 import { SESSION_EXPIRED_EVENT } from '../services/api'
 import type { RoleCode, User } from '../types'
@@ -28,6 +29,7 @@ const TOKEN_KEY = 'token'
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient()
   const { showToast } = useToast()
+  const { resetYear } = useYear()
   const [storedUser, setStoredUser] = useState<User | null>(() => {
     const raw = localStorage.getItem(USER_KEY)
     return raw ? (JSON.parse(raw) as User) : null
@@ -54,6 +56,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       : null
   }, [meQuery.data])
+  // The profile query is keyed by year: remember the last fresh copy so switching years
+  // never falls back to the (older) login-time user while the new one loads.
+  if (token && freshUser && freshUser !== storedUser) {
+    setStoredUser(freshUser)
+  }
   const user = freshUser ?? storedUser
   useEffect(() => {
     if (freshUser) {
@@ -83,6 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(null)
     localStorage.removeItem(USER_KEY)
     localStorage.removeItem(TOKEN_KEY)
+    resetYear()
     queryClient.clear()
   }
 

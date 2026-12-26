@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react'
 
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
+import { useYear } from '../../contexts/YearContext'
 import { es } from '../../i18n/es'
 import { useCreateEvent, useDeleteEvent, useEvents, useUpdateEvent } from '../../hooks/useEvents'
 import { useTrips } from '../../hooks/useTrips'
 import { useUsers } from '../../hooks/useUsers'
 import { buildMemberMap } from '../../lib/avatars'
+import { isPastRecord } from '../../lib/year'
 import type { Event, EventType } from '../../types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { MonthlyEventDetailModal } from '../../components/MonthlyEventDetailModal'
@@ -38,6 +40,7 @@ type SortableItem = { item: EventListItem; sortKey: string }
 export function EventsPageContainer() {
   const { user, isAdmin } = useAuth()
   const { showToast } = useToast()
+  const { selectedYear, isPastYear } = useYear()
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState<Event | undefined>()
   const [detailsEvent, setDetailsEvent] = useState<Event | null>(null)
@@ -74,8 +77,11 @@ export function EventsPageContainer() {
         key: `${item.kind}-${item.data.id}`,
         item,
         canEdit:
-          item.kind === 'event' && user?.id === item.data.creatorId && EDITABLE_TYPES.has(item.data.eventType),
-        canDelete: item.kind === 'event' && isAdmin,
+          item.kind === 'event' &&
+          !isPastRecord(item.data.date) &&
+          user?.id === item.data.creatorId &&
+          EDITABLE_TYPES.has(item.data.eventType),
+        canDelete: item.kind === 'event' && !isPastRecord(item.data.date) && isAdmin,
       }))
   }, [events, trips, eventType, user?.id, isAdmin])
 
@@ -107,6 +113,8 @@ export function EventsPageContainer() {
         isLoading={isInitialLoading}
         rows={rows}
         members={members}
+        canCreate={!isPastYear}
+        emptyMessage={isPastYear ? es.eventsEmptyPast.replace('{year}', String(selectedYear)) : es.noData}
         onClearFilters={() => {
           setMonth('')
           setEventType('')

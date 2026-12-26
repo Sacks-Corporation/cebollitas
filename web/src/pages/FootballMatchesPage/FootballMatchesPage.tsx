@@ -38,6 +38,9 @@ export type FootballMatchesPageProps = {
   rows: MatchRow[]
   /** Shows the actions column. Computed over all matches so the table keeps its shape while filtering. */
   showActions: boolean
+  canCreate: boolean
+  /** Shown when there are no matches at all. */
+  emptyMessage: string
   onCreate: () => void
   onEdit: (match: Match) => void
   onDelete: (match: Match) => void
@@ -70,6 +73,8 @@ export function FootballMatchesPage({
   filters,
   rows,
   showActions,
+  canCreate,
+  emptyMessage,
   onCreate,
   onEdit,
   onDelete,
@@ -82,10 +87,12 @@ export function FootballMatchesPage({
         <h2 className="font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
           {es.footballMatches}
         </h2>
-        <Button onClick={onCreate} className="gap-2 pl-[18px] pr-[22px]">
-          <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
-          {es.createMatch}
-        </Button>
+        {canCreate ? (
+          <Button onClick={onCreate} className="gap-2 pl-[18px] pr-[22px]">
+            <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
+            {es.createMatch}
+          </Button>
+        ) : null}
       </div>
 
       {/* Stacks above the table so open dropdowns are never covered. */}
@@ -105,7 +112,7 @@ export function FootballMatchesPage({
         <PageSpinner />
       ) : isEmpty || rows.length === 0 ? (
         <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
-          {isEmpty ? es.matchesEmpty : es.matchesNoResults}
+          {isEmpty ? emptyMessage : es.matchesNoResults}
         </p>
       ) : (
         // relative: keeps the sr-only header inside the scroll area, otherwise it widens the page on mobile.

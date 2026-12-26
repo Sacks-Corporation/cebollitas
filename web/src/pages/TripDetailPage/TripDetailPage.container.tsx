@@ -8,6 +8,7 @@ import { useDeleteTrip, useTrip, useUpdateTrip } from '../../hooks/useTrips'
 import { useUsers } from '../../hooks/useUsers'
 import { buildMemberMap } from '../../lib/avatars'
 import { formatTripDateRange } from '../../lib/trips'
+import { isPastRecord } from '../../lib/year'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { TripModal } from '../../components/TripModal'
 import { PhotoLightbox } from './PhotoLightbox'
@@ -62,8 +63,8 @@ export function TripDetailPageContainer() {
           return member ? [member] : []
         }),
         // Trips seeded before the ABM existed have no creator, so only admins can edit those.
-        canEdit: isAdmin || (Boolean(trip.creatorId) && trip.creatorId === user?.id),
-        canDelete: isAdmin,
+        canEdit: !isPastRecord(trip.endDate) && (isAdmin || (Boolean(trip.creatorId) && trip.creatorId === user?.id)),
+        canDelete: !isPastRecord(trip.endDate) && isAdmin,
       }
     : null
 

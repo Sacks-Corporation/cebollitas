@@ -50,9 +50,9 @@ export function useCastVote() {
       void queryClient.invalidateQueries({ queryKey: qk.votes.myVote(variables.eventId), refetchType: 'all' })
       void queryClient.invalidateQueries({ queryKey: qk.events.detail(variables.eventId), refetchType: 'all' })
       void queryClient.invalidateQueries({ queryKey: qk.monthlyEvents.all })
-      void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      void queryClient.invalidateQueries({ queryKey: qk.rankings.all })
       // Profile stats and "my events" depend on the same data.
-      void queryClient.invalidateQueries({ queryKey: qk.me })
+      void queryClient.invalidateQueries({ queryKey: qk.me.all })
     },
   })
 }

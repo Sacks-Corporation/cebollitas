@@ -31,6 +31,8 @@ export type CebollitasMatchRow = {
 export type FootballCebollitasMatchesPageProps = {
   isLoading: boolean
   rows: CebollitasMatchRow[]
+  canCreate: boolean
+  emptyMessage: string
   onCreate: () => void
   onOpen: (match: CebollitasMatch) => void
   onEdit: (match: CebollitasMatch) => void
@@ -46,6 +48,8 @@ const ACTION =
 export function FootballCebollitasMatchesPage({
   isLoading,
   rows,
+  canCreate,
+  emptyMessage,
   onCreate,
   onOpen,
   onEdit,
@@ -57,17 +61,19 @@ export function FootballCebollitasMatchesPage({
         <h2 className="font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
           {es.footballCebollitasMatches}
         </h2>
-        <Button onClick={onCreate} className="gap-2 pl-[18px] pr-[22px]">
-          <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
-          {es.createCebollitasMatch}
-        </Button>
+        {canCreate ? (
+          <Button onClick={onCreate} className="gap-2 pl-[18px] pr-[22px]">
+            <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
+            {es.createCebollitasMatch}
+          </Button>
+        ) : null}
       </div>
 
       {isLoading ? (
         <PageSpinner />
       ) : rows.length === 0 ? (
         <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
-          {es.cebollitasEmpty}
+          {emptyMessage}
         </p>
       ) : (
         <ul className="flex flex-col gap-3.5">

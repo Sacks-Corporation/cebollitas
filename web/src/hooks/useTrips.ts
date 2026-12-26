@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { api } from '../services/api'
+import { useYear } from '../contexts/YearContext'
+import { api, withYear } from '../services/api'
 import type { Trip, TripPayload } from '../types'
 import { qk, type TripsFilters } from './queryKeys'
 
@@ -12,9 +13,10 @@ function buildQueryString(filters: TripsFilters) {
 }
 
 export function useTrips(filters: TripsFilters = {}) {
+  const { selectedYear: year } = useYear()
   return useQuery({
-    queryKey: qk.trips.list(filters),
-    queryFn: () => api.get<Trip[]>(`/api/trips?${buildQueryString(filters)}`).then((res) => res.data),
+    queryKey: qk.trips.list(year, filters),
+    queryFn: () => api.get<Trip[]>(`/api/trips?${buildQueryString(filters)}`, withYear(year)).then((res) => res.data),
   })
 }
 
@@ -35,9 +37,9 @@ function useTripInvalidation() {
   const queryClient = useQueryClient()
   return () => {
     void queryClient.invalidateQueries({ queryKey: qk.trips.all, refetchType: 'all' })
-    void queryClient.invalidateQueries({ queryKey: qk.rankings, refetchType: 'all' })
+    void queryClient.invalidateQueries({ queryKey: qk.rankings.all, refetchType: 'all' })
     // Profile stats and "my events" depend on the same data.
-    void queryClient.invalidateQueries({ queryKey: qk.me })
+    void queryClient.invalidateQueries({ queryKey: qk.me.all })
   }
 }
 

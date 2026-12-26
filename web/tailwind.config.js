@@ -140,6 +140,14 @@ export default {
           from: { opacity: '0', transform: 'translateX(-14px)' },
           to: { opacity: '1', transform: 'none' },
         },
+        'year-next': {
+          from: { opacity: '0', transform: 'translateX(70%)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'year-prev': {
+          from: { opacity: '0', transform: 'translateX(-70%)' },
+          to: { opacity: '1', transform: 'none' },
+        },
         // Two identical keyframes: alternating them replays the shake without remounting the input.
         'shake-a': {
           '0%, 100%': { transform: 'translateX(0)' },
@@ -178,6 +186,8 @@ export default {
         'modal-card-out': 'modal-out .22s cubic-bezier(.2,.8,.2,1) both',
         'cal-next': 'cal-next .25s cubic-bezier(.2,.8,.2,1) both',
         'cal-prev': 'cal-prev .25s cubic-bezier(.2,.8,.2,1) both',
+        'year-next': 'year-next .35s cubic-bezier(.2,.8,.2,1) both',
+        'year-prev': 'year-prev .35s cubic-bezier(.2,.8,.2,1) both',
         'shake-a': 'shake-a .35s ease',
         'shake-b': 'shake-b .35s ease',
       },
