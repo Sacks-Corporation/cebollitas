@@ -7,6 +7,9 @@ export const ORGANIZER_POINTS = 40;
 export const EXTENDED_POINTS = 15;
 export const MONTHLY_ATTENDEE_POINTS = 40;
 export const TRIP_POINTS = 70;
+// 2025-contract rule: extra points for attendees who stayed when the plan was
+// extended. `extendedAttendeeIds` is present only in imported historical events.
+export const EXTENSION_BONUS_POINTS = 5;
 
 // Contract bonus: organizing sporting events (Cebollitas football matches) earns
 // SPORTS_EVENT_BONUS points every SPORTS_EVENTS_PER_BONUS matches organized, up
@@ -52,8 +55,10 @@ export function computeRankings(
   for (const event of events) {
     const eventType = event.eventType;
     const organizerId = event.organizerId;
+    const extendedIds: string[] = event.extendedAttendeeIds ?? [];
     for (const attendeeId of event.attendeeIds ?? []) {
       add(attendance, attendeeId, 1);
+      if (extendedIds.includes(attendeeId)) add(totals, attendeeId, EXTENSION_BONUS_POINTS);
 
       if (eventType === 'extended') {
         add(totals, attendeeId, EXTENDED_POINTS);

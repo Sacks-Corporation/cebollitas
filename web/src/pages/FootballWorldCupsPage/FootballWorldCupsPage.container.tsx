@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 
+import { useYear } from '../../contexts/YearContext'
 import { useWorldCups } from '../../hooks/useMatches'
+import { es } from '../../i18n/es'
 import { useUsers } from '../../hooks/useUsers'
 import { buildMemberMap, displayNameOf, initialsOf, memberFor, photoUrlOf } from '../../lib/avatars'
 import { FootballWorldCupsPage } from './FootballWorldCupsPage'
@@ -8,6 +10,7 @@ import { FootballWorldCupsPage } from './FootballWorldCupsPage'
 export function FootballWorldCupsPageContainer() {
   const { data: worldCups = [], isLoading: worldCupsLoading } = useWorldCups()
   const { data: users = [], isLoading: usersLoading } = useUsers()
+  const { selectedYear, isPastYear } = useYear()
 
   const members = useMemo(() => buildMemberMap(users), [users])
 
@@ -26,5 +29,12 @@ export function FootballWorldCupsPageContainer() {
     }
   })
 
-  return <FootballWorldCupsPage isLoading={worldCupsLoading || usersLoading} isEmpty={worldCups.length === 0} rows={rows} />
+  return (
+    <FootballWorldCupsPage
+      isLoading={worldCupsLoading || usersLoading}
+      isEmpty={worldCups.length === 0}
+      emptyMessage={isPastYear ? es.worldCupsEmptyPast.replace('{year}', String(selectedYear)) : es.noData}
+      rows={rows}
+    />
+  )
 }

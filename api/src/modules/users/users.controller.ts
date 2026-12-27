@@ -3,6 +3,7 @@ import { CurrentUser, CurrentUserData } from '../../common/auth/current-user';
 import { Authenticated } from '../../common/auth/guards';
 import { AcceptUploads } from '../../common/upload';
 import { toPydanticErrors, validationError } from '../../common/validation/request-validation';
+import { RequestYear } from '../../common/year';
 import { ImageService } from '../../core/image.service';
 import { DataStoreService } from '../../persistence/data-store.service';
 import { ProfileUpdate, serializeUser } from './users.schemas';
@@ -24,8 +25,8 @@ export class UsersController {
 
   @Get('users/me')
   @Authenticated()
-  getMe(@CurrentUser() currentUser: CurrentUserData) {
-    return this.users.getMe(currentUser);
+  getMe(@CurrentUser() currentUser: CurrentUserData, @RequestYear() year: number) {
+    return this.users.getMe(currentUser, year);
   }
 
   @Put('users/me')
@@ -36,6 +37,7 @@ export class UsersController {
     @CurrentUser() currentUser: CurrentUserData,
     @Body() body: Record<string, unknown>,
     @UploadedFiles() files: Express.Multer.File[],
+    @RequestYear() year: number,
   ) {
     const bodyFields = body && typeof body === 'object' ? body : {};
     let profile = bodyFields;
@@ -54,12 +56,12 @@ export class UsersController {
     const file = (files ?? []).find((item) => item.fieldname === 'file');
     const photoId = parsed.data.removePhoto === 'true' ? null : file ? this.images.saveProfileImage(file) : undefined;
     const nickname = parsed.data.nicknameProvided === 'true' ? parsed.data.nickname : undefined;
-    return this.users.updateMe(currentUser, nickname, photoId);
+    return this.users.updateMe(currentUser, nickname, photoId, year);
   }
 
   @Get('users/events')
   @Authenticated()
-  getMyEvents(@CurrentUser() currentUser: CurrentUserData) {
-    return this.users.getMyEvents(currentUser);
+  getMyEvents(@CurrentUser() currentUser: CurrentUserData, @RequestYear() year: number) {
+    return this.users.getMyEvents(currentUser, year);
   }
 }

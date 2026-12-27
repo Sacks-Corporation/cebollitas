@@ -3,11 +3,13 @@ import { useMemo, useState } from 'react'
 import { es } from '../../i18n/es'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
+import { useYear } from '../../contexts/YearContext'
 import { useCreateMatch, useDeleteMatch, useMatches, useUpdateMatch } from '../../hooks/useMatches'
 import { useUsers } from '../../hooks/useUsers'
 import { buildMemberMap, displayNameOf, memberFor } from '../../lib/avatars'
 import { formatDisplay } from '../../lib/calendar'
 import { MATCH_RESULTS, MATCH_RESULT_STYLES } from '../../lib/matches'
+import { isPastRecord } from '../../lib/year'
 import type { Match, MatchResult } from '../../types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { FootballMatchesPage, type FilterView, type MatchRow } from './FootballMatchesPage'
@@ -28,6 +30,7 @@ const SORT_OPTIONS = [
 export function FootballMatchesPageContainer() {
   const { user, isAdmin } = useAuth()
   const { showToast } = useToast()
+  const { selectedYear, isPastYear } = useYear()
   const { data: matches = [], isLoading: matchesLoading } = useMatches()
   const { data: users = [], isLoading: usersLoading } = useUsers()
 
@@ -74,13 +77,13 @@ export function FootballMatchesPageContainer() {
         resultClass: style.chip,
         goals: match.goals ?? 0,
         stadium: match.stadium,
-        canManage: isAdmin || match.userId === user?.id,
+        canManage: !isPastRecord(match.date) && (isAdmin || match.userId === user?.id),
       }
     })
   }, [matches, members, playerId, result, sortDir, isAdmin, user?.id])
 
   // Over all matches, not the filtered ones, so the table does not change shape with the filters.
-  const showActions = isAdmin || matches.some((match) => match.userId === user?.id)
+  const showActions = matches.some((match) => !isPastRecord(match.date) && (isAdmin || match.userId === user?.id))
 
   const filters: FilterView[] = [
     {
@@ -138,6 +141,8 @@ export function FootballMatchesPageContainer() {
         filters={filters}
         rows={rows}
         showActions={showActions}
+        canCreate={!isPastYear}
+        emptyMessage={isPastYear ? es.matchesEmptyPast.replace('{year}', String(selectedYear)) : es.matchesEmpty}
         onCreate={() => {
           setEditing(undefined)
           setShowModal(true)

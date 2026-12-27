@@ -9,6 +9,7 @@ import { pySorted, pyUtcNowIso } from '../../common/py-compat';
 import { AcceptUploads, requireUploadedFile } from '../../common/upload';
 import { pyInt, pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams, VQuery } from '../../common/validation/request-validation';
+import { assertYearEditable, filterByYear, RequestYear } from '../../common/year';
 import { ImageService, TRIPS_FOLDER } from '../../core/image.service';
 import { RolesService } from '../../core/roles.service';
 import { DataStoreService } from '../../persistence/data-store.service';
@@ -32,8 +33,9 @@ export class TripsController {
   @Get()
   @Authenticated()
   @ValidateRequest({ query: TripListQuery })
-  async listTrips(@VQuery() query: { month: number | null; attendeeId: string | null }) {
-    let trips = await this.store.tripsRepo.read();
+  async listTrips(@VQuery() query: { month: number | null; attendeeId: string | null }, @RequestYear() year: number) {
+    // A trip belongs to the year it started in.
+    let trips = filterByYear(await this.store.tripsRepo.read(), year, 'startDate');
     if (query.month) trips = trips.filter((trip) => tripCoversMonth(trip, query.month!));
     if (query.attendeeId) trips = trips.filter((trip) => (trip.attendeeIds ?? []).includes(query.attendeeId));
     trips = pySorted(trips, (trip) => [trip.startDate, trip.createdAt ?? ''], true);
@@ -94,6 +96,8 @@ export class TripsController {
     if (!(isCreator || (await this.roles.isAdmin(currentUser)))) {
       throw httpError(403, 'Solo podés editar tus viajes.');
     }
+    // By end date, so a trip crossing New Year stays editable.
+    assertYearEditable(trip.endDate);
 
     const updated = {
       ...payload,
@@ -114,6 +118,7 @@ export class TripsController {
     const trips = await this.store.tripsRepo.read();
     const idx = trips.findIndex((item) => item.id === params.trip_id);
     if (idx === -1) throw httpError(404, 'Viaje no encontrado.');
+    assertYearEditable(trips[idx].endDate);
     trips.splice(idx, 1);
     await this.store.tripsRepo.write(trips);
     sendNoContent(res);

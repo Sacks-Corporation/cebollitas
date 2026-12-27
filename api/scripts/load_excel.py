@@ -271,10 +271,13 @@ def main() -> None:
     print("\n[4/5] Updating monthly_assignments.json...")
     monthly_path = DATA_DIR / "monthly_assignments.json"
     assignments  = json.loads(monthly_path.read_text(encoding="utf-8"))
-    for month_key, name in assignments.items():
-        if name == "Mateo Winnie Pooh":
-            assignments[month_key] = "Mateo Lozano"
-            print(f"  Month {month_key}: 'Mateo Winnie Pooh' → 'Mateo Lozano'")
+    # Shape is {year: {month: name}}; the legacy flat {month: name} is accepted too.
+    nested = all(isinstance(value, dict) for value in assignments.values())
+    for months in assignments.values() if nested else [assignments]:
+        for month_key, name in months.items():
+            if name == "Mateo Winnie Pooh":
+                months[month_key] = "Mateo Lozano"
+                print(f"  Month {month_key}: 'Mateo Winnie Pooh' → 'Mateo Lozano'")
     monthly_path.write_text(json.dumps(assignments, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # 5. Write JSON files

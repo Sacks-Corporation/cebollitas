@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { api } from '../services/api'
+import { useYear } from '../contexts/YearContext'
+import { api, withYear } from '../services/api'
 import { qk } from './queryKeys'
 import type { MeResponse, User } from '../types'
 
@@ -16,10 +17,14 @@ export function useLoginWithGoogle() {
 // Profile of the authenticated user (identity, roles and stats). Also refreshes their roles from the backend so a
 // session persisted before roles existed — or whose roles changed server-side —
 // stays in sync without forcing a re-login.
-export function useMe(enabled: boolean) {
+// `keepPrevious` shows the previous year's profile while another year loads; callers
+// must check `isPlaceholderData` before showing year-dependent stats.
+export function useMe(enabled: boolean, { keepPrevious = false } = {}) {
+  const { selectedYear: year } = useYear()
   return useQuery({
-    queryKey: qk.me,
-    queryFn: () => api.get<MeResponse>('/api/users/me').then((res) => res.data),
+    queryKey: qk.me.profile(year),
+    queryFn: () => api.get<MeResponse>('/api/users/me', withYear(year)).then((res) => res.data),
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
     enabled,
     staleTime: 5 * 60 * 1000,
   })
@@ -33,6 +38,7 @@ export type UpdateProfileInput = {
 
 export function useUpdateMyProfile() {
   const queryClient = useQueryClient()
+  const { selectedYear } = useYear()
 
   return useMutation({
     mutationFn: async ({ nickname, photo, removePhoto }: UpdateProfileInput) => {
@@ -42,19 +48,26 @@ export function useUpdateMyProfile() {
         JSON.stringify({ ...(nickname !== undefined ? { nickname } : {}), removePhoto: String(removePhoto) }),
       )
       if (photo) formData.append('file', photo)
+      const year = selectedYear
       const { data } = await api.put<MeResponse>('/api/users/me', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+        headers: { ...withYear(year).headers, 'Content-Type': 'multipart/form-data' },
       })
-      return data
+      return { data, year }
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData(qk.me, data)
+    onSuccess: ({ data, year }) => {
+      queryClient.setQueryData(qk.me.profile(year), data)
+      // Other years' profiles hold the old nickname and photo, and they hydrate the session user.
+      queryClient.removeQueries({
+        queryKey: qk.me.all,
+        type: 'inactive',
+        predicate: (query) => query.queryKey[1] === 'profile' && query.queryKey[2] !== year,
+      })
       // Nickname and photo are shown wherever a user appears.
       void queryClient.invalidateQueries({ queryKey: qk.users })
-      void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      void queryClient.invalidateQueries({ queryKey: qk.rankings.all })
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
-      void queryClient.invalidateQueries({ queryKey: qk.matches })
-      void queryClient.invalidateQueries({ queryKey: qk.cebollitasMatches })
+      void queryClient.invalidateQueries({ queryKey: qk.matches.all })
+      void queryClient.invalidateQueries({ queryKey: qk.cebollitasMatches.all })
       void queryClient.invalidateQueries({ queryKey: qk.monthlyEvents.all })
     },
   })

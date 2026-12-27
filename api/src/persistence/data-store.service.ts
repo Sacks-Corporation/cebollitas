@@ -27,6 +27,21 @@ export type CollectionName = (typeof COLLECTIONS)[number];
 
 export type Dict = Record<string, any>;
 
+/** Year of the assignments stored in the legacy flat `{month: name}` shape. */
+export const LEGACY_ASSIGNMENTS_YEAR = 2026;
+
+/**
+ * Month -> organizer name for `year`, from `{year: {month: name}}`. Also accepts
+ * the legacy flat `{month: name}` shape (read as 2026), so the API works before
+ * and after `scripts/migrate_monthly_assignments_by_year.py` runs.
+ */
+export function assignmentsForYear(stored: Dict, year: number): Record<string, string> {
+  const nested = stored[String(year)];
+  if (nested && typeof nested === 'object') return nested as Record<string, string>;
+  if (year !== LEGACY_ASSIGNMENTS_YEAR) return {};
+  return Object.fromEntries(Object.entries(stored).filter(([, name]) => typeof name === 'string')) as Record<string, string>;
+}
+
 /**
  * Port of `repositories/data_store.py`: one repository per collection, backed
  * by JSON files (default) or MongoDB when `MONGODB_URI` is set, plus first-boot
@@ -66,7 +81,7 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
   get cebollitasMatchesRepo(): Repository<Dict[]> {
     return this.repos.cebollitas_matches;
   }
-  get monthlyAssignmentsRepo(): Repository<Record<string, string>> {
+  get monthlyAssignmentsRepo(): Repository<Dict> {
     return this.repos.monthly_assignments;
   }
   get eventsRepo(): Repository<Dict[]> {
@@ -125,6 +140,11 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
     }
     if (changed) await this.allowedUsersRepo.write(users);
     return users;
+  }
+
+  /** Monthly organizers of `year`. Always read assignments through here. */
+  async getMonthlyAssignments(year: number): Promise<Record<string, string>> {
+    return assignmentsForYear(await this.monthlyAssignmentsRepo.read(), year);
   }
 
   getRoles(): Promise<Dict[]> {

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 
+import { useYear } from '../../contexts/YearContext'
 import { useMatchStats } from '../../hooks/useMatches'
+import { es } from '../../i18n/es'
 import { useUsers } from '../../hooks/useUsers'
 import { buildMemberMap, displayNameOf, initialsOf, memberFor, photoUrlOf } from '../../lib/avatars'
 import { formatPercent } from '../../lib/format'
@@ -16,6 +18,7 @@ function tierOf(winRate: number): WinRateTier {
 export function FootballStatsPageContainer() {
   const { data: stats = [], isLoading: statsLoading } = useMatchStats()
   const { data: users = [], isLoading: usersLoading } = useUsers()
+  const { selectedYear, isPastYear } = useYear()
   const [sortKey, setSortKey] = useState<SortKey>('playerName')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
 
@@ -63,6 +66,7 @@ export function FootballStatsPageContainer() {
     <FootballStatsPage
       isLoading={statsLoading || usersLoading}
       isEmpty={stats.length === 0}
+      emptyMessage={isPastYear ? es.statsEmptyPast.replace('{year}', String(selectedYear)) : es.statsEmpty}
       rows={rows}
       sortKey={sortKey}
       sortDir={sortDir}

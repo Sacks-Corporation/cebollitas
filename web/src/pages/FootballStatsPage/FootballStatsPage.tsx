@@ -27,6 +27,7 @@ export type StatsRow = {
 export type FootballStatsPageProps = {
   isLoading: boolean
   isEmpty: boolean
+  emptyMessage: string
   rows: StatsRow[]
   sortKey: SortKey
   sortDir: SortDir
@@ -58,7 +59,7 @@ const FIRST_CELL = 'rounded-l-[18px] pl-3.5 pr-1'
 const MIDDLE_CELL = 'px-1 text-right'
 const LAST_CELL = 'rounded-r-[18px] pl-1 pr-3.5 text-right'
 
-export function FootballStatsPage({ isLoading, isEmpty, rows, sortKey, sortDir, onSort }: FootballStatsPageProps) {
+export function FootballStatsPage({ isLoading, isEmpty, emptyMessage, rows, sortKey, sortDir, onSort }: FootballStatsPageProps) {
   return (
     <section className="flex flex-col gap-6">
       <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
@@ -69,7 +70,7 @@ export function FootballStatsPage({ isLoading, isEmpty, rows, sortKey, sortDir, 
         <PageSpinner />
       ) : isEmpty ? (
         <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
-          {es.statsEmpty}
+          {emptyMessage}
         </p>
       ) : (
         <div className="overflow-x-auto overflow-y-hidden rounded-[28px] border border-app-border bg-app-surface p-2 shadow-card">

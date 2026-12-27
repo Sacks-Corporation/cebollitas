@@ -9,6 +9,7 @@ export type BrandLogoProps = {
   tagline: string
   className?: string
   markClassName?: string
+  wordmarkClassName?: string
 }
 
 const SIZES: Record<BrandLogoSize, { mark: number; stroke: number; dot: boolean; name: string; tagline: string; gap: string }> = {
@@ -17,7 +18,7 @@ const SIZES: Record<BrandLogoSize, { mark: number; stroke: number; dot: boolean;
 }
 
 /** The three offset "onion rings" mark, optionally with the cebollitas/OFICIAL wordmark. */
-export function BrandLogo({ size, showWordmark, name, tagline, className, markClassName }: BrandLogoProps) {
+export function BrandLogo({ size, showWordmark, name, tagline, className, markClassName, wordmarkClassName }: BrandLogoProps) {
   const s = SIZES[size]
 
   return (
@@ -38,7 +39,9 @@ export function BrandLogo({ size, showWordmark, name, tagline, className, markCl
         {s.dot ? <circle cx="24" cy="28.4" r="1.8" className="fill-primary-400" /> : null}
       </svg>
       {showWordmark ? (
-        <span className={clsx('flex flex-col leading-none', size === 'lg' ? 'items-center' : 'items-start')}>
+        <span
+          className={clsx('flex flex-col leading-none', size === 'lg' ? 'items-center' : 'items-start', wordmarkClassName)}
+        >
           <span className={clsx('font-display font-semibold text-ink', s.name)}>{name}</span>
           <span className={clsx('font-semibold text-ink-muted', s.tagline)}>{tagline}</span>
         </span>

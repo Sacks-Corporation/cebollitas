@@ -11,6 +11,9 @@ The sync is *additive by union*, which is the safe shape of bidirectional:
         identical  -> left untouched
         different  -> reported as a CONFLICT, never overwritten blindly
 
+Only matches dated in the tab's year take part: other years stay in the DB and
+are never appended to the tab.
+
 Records are matched by a *natural key* (user + date + stadium), not by the stored
 `id`, so inserting a row in the middle of the Sheet does not desync anything.
 
@@ -154,7 +157,7 @@ def _open_worksheet(year: str):
         raise SystemExit(f"ERROR: worksheet {year!r} not found in spreadsheet {sheet_id}.")
 
 
-def _read_sheet_matches(worksheet, user_id_by_nick: dict[str, str], report: "Report") -> dict:
+def _read_sheet_matches(worksheet, user_id_by_nick: dict[str, str], report: "Report", year: int) -> dict:
     """Return {natural_key: match_dict} parsed from the worksheet (header skipped)."""
     rows = worksheet.get_all_values()
     out: dict = {}
@@ -169,6 +172,10 @@ def _read_sheet_matches(worksheet, user_id_by_nick: dict[str, str], report: "Rep
             continue  # fully empty row
         if not name or day is None or not result_label:
             report.skipped.append(f"Sheet row {i}: missing name/date/result")
+            continue
+
+        if day.year != year:
+            report.skipped.append(f"Sheet row {i}: date {day.isoformat()} is not in {year}")
             continue
 
         user_id = user_id_by_nick.get(name.lower())
@@ -243,7 +250,7 @@ def main() -> None:
     name_by_id = {uid: name for name, uid in id_by_name.items()}
 
     worksheet = _open_worksheet(year)
-    sheet_by_key = _read_sheet_matches(worksheet, user_id_by_nick, report)
+    sheet_by_key = _read_sheet_matches(worksheet, user_id_by_nick, report, int(year))
 
     db_matches = matches_repo.read()
     db_by_key: dict = {}
@@ -252,6 +259,8 @@ def main() -> None:
         if day is None or not m.get("userId"):
             report.warnings.append(f"DB match {m.get('id')}: bad date/userId, skipped")
             continue
+        if day.year != int(year):
+            continue  # belongs to another year's tab
         db_by_key[_natural_key(m["userId"], day, m.get("stadium"))] = m
 
     def _label(key: tuple[str, str, str], m: dict) -> str:

@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { Authenticated } from '../../common/auth/guards';
+import { RequestYear } from '../../common/year';
 import { RankingRow } from '../../core/scoring';
 import { RankingsService } from './rankings.service';
 
@@ -9,7 +10,7 @@ export class RankingsController {
 
   @Get('rankings')
   @Authenticated()
-  async list(): Promise<RankingRow[]> {
-    return this.rankings.getRankings();
+  async list(@RequestYear() year: number): Promise<RankingRow[]> {
+    return this.rankings.getRankings(year);
   }
 }

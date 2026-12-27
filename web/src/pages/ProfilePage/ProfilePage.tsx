@@ -31,6 +31,7 @@ export type ProfilePageProps = {
   events: Event[]
   eventsLoading: boolean
   eventsError: boolean
+  noEventsMessage: string
   members: Map<string, AvatarMember>
   isEventsOpen: boolean
   onToggleEvents: () => void
@@ -54,6 +55,7 @@ export function ProfilePage({
   events,
   eventsLoading,
   eventsError,
+  noEventsMessage,
   members,
   isEventsOpen,
   onToggleEvents,
@@ -159,7 +161,7 @@ export function ProfilePage({
               </p>
             ) : events.length === 0 ? (
               <p className="rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
-                {es.profileNoEvents}
+                {noEventsMessage}
               </p>
             ) : (
               <ul className="flex flex-col gap-3">

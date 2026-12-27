@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { api } from '../services/api'
+import { useYear } from '../contexts/YearContext'
+import { api, withYear } from '../services/api'
 import type { Event, MonthlyEventCard } from '../types'
 import { qk } from './queryKeys'
 
 export function useMonthlyEvents() {
+  const { selectedYear: year } = useYear()
   return useQuery({
-    queryKey: qk.monthlyEvents.cards,
-    queryFn: () => api.get<MonthlyEventCard[]>('/api/monthly-events').then((res) => res.data),
+    queryKey: qk.monthlyEvents.cards(year),
+    queryFn: () => api.get<MonthlyEventCard[]>('/api/monthly-events', withYear(year)).then((res) => res.data),
   })
 }
 
@@ -44,9 +46,9 @@ export function useCreateMonthlyEvent() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: qk.monthlyEvents.all })
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
-      void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      void queryClient.invalidateQueries({ queryKey: qk.rankings.all })
       // Profile stats and "my events" depend on the same data.
-      void queryClient.invalidateQueries({ queryKey: qk.me })
+      void queryClient.invalidateQueries({ queryKey: qk.me.all })
     },
   })
 }
@@ -61,9 +63,9 @@ export function useUpdateMonthlyEvent() {
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
       // 'all': the detail is not mounted while editing and refetchOnMount is off.
       void queryClient.invalidateQueries({ queryKey: qk.events.detail(variables.eventId), refetchType: 'all' })
-      void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      void queryClient.invalidateQueries({ queryKey: qk.rankings.all })
       // Profile stats and "my events" depend on the same data.
-      void queryClient.invalidateQueries({ queryKey: qk.me })
+      void queryClient.invalidateQueries({ queryKey: qk.me.all })
     },
   })
 }

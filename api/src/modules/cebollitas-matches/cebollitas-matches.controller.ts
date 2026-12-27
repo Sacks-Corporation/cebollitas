@@ -8,6 +8,7 @@ import { sendNoContent } from '../../common/no-content';
 import { pyUtcNowIso } from '../../common/py-compat';
 import { pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams } from '../../common/validation/request-validation';
+import { assertYearEditable, RequestYear } from '../../common/year';
 import { ROLE_CEBOLLITAS, ROLE_FUTBOL, RolesService } from '../../core/roles.service';
 import { DataStoreService, Dict } from '../../persistence/data-store.service';
 import {
@@ -42,8 +43,8 @@ export class CebollitasMatchesController {
   }
 
   @Get()
-  async listMatches() {
-    return (await this.service.listMatches()).map(serializeCebollitasMatch);
+  async listMatches(@RequestYear() year: number) {
+    return (await this.service.listMatches(year)).map(serializeCebollitasMatch);
   }
 
   @Post()
@@ -83,6 +84,7 @@ export class CebollitasMatchesController {
     const match = matches.find((item) => item.id === params.match_id);
     if (!match) throw httpError(404, 'Partido no encontrado.');
     await this.assertCanManage(currentUser, match);
+    assertYearEditable(match.date);
     Object.assign(match, {
       date: payload.date,
       cancha: payload.cancha,
@@ -108,6 +110,7 @@ export class CebollitasMatchesController {
     const idx = matches.findIndex((item) => item.id === params.match_id);
     if (idx === -1) throw httpError(404, 'Partido no encontrado.');
     await this.assertCanManage(currentUser, matches[idx]);
+    assertYearEditable(matches[idx].date);
     matches.splice(idx, 1);
     await this.store.cebollitasMatchesRepo.write(matches);
     sendNoContent(res);

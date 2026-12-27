@@ -29,6 +29,7 @@ export type RankingListEntry = {
 export type RankingsPageProps = {
   isLoading: boolean
   isEmpty: boolean
+  emptyMessage: string
   podium: PodiumEntry[]
   rest: RankingListEntry[]
 }
@@ -150,7 +151,7 @@ function RankingRow({ entry, index }: { entry: RankingListEntry; index: number }
   )
 }
 
-export function RankingsPage({ isLoading, isEmpty, podium, rest }: RankingsPageProps) {
+export function RankingsPage({ isLoading, isEmpty, emptyMessage, podium, rest }: RankingsPageProps) {
   return (
     <section className="flex flex-col gap-6">
       <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
@@ -161,7 +162,7 @@ export function RankingsPage({ isLoading, isEmpty, podium, rest }: RankingsPageP
         <PageSpinner />
       ) : isEmpty ? (
         <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
-          {es.noData}
+          {emptyMessage}
         </p>
       ) : (
         <>

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { api } from '../services/api'
+import { useYear } from '../contexts/YearContext'
+import { api, withYear } from '../services/api'
 import type { Event, EventDetail } from '../types'
 import { qk, type EventsFilters } from './queryKeys'
 
@@ -13,17 +14,20 @@ function buildQueryString(filters: EventsFilters) {
 }
 
 export function useEvents(filters: EventsFilters = {}) {
+  const { selectedYear: year } = useYear()
   return useQuery({
-    queryKey: qk.events.list(filters),
-    queryFn: () => api.get<Event[]>(`/api/events?${buildQueryString(filters)}`).then((res) => res.data),
+    queryKey: qk.events.list(year, filters),
+    queryFn: () =>
+      api.get<Event[]>(`/api/events?${buildQueryString(filters)}`, withYear(year)).then((res) => res.data),
   })
 }
 
 // Events the authenticated user organized, newest first.
 export function useMyEvents() {
+  const { selectedYear: year } = useYear()
   return useQuery({
-    queryKey: qk.myEvents,
-    queryFn: () => api.get<Event[]>('/api/users/events').then((res) => res.data),
+    queryKey: qk.me.events(year),
+    queryFn: () => api.get<Event[]>('/api/users/events', withYear(year)).then((res) => res.data),
   })
 }
 
@@ -43,9 +47,9 @@ export function useCreateEvent() {
     mutationFn: (payload: CreateEventPayload) => api.post<Event>('/api/events', payload).then((res) => res.data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
-      void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      void queryClient.invalidateQueries({ queryKey: qk.rankings.all })
       // Profile stats and "my events" depend on the same data.
-      void queryClient.invalidateQueries({ queryKey: qk.me })
+      void queryClient.invalidateQueries({ queryKey: qk.me.all })
     },
   })
 }
@@ -58,9 +62,9 @@ export function useUpdateEvent() {
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
       void queryClient.invalidateQueries({ queryKey: qk.events.detail(variables.id) })
-      void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      void queryClient.invalidateQueries({ queryKey: qk.rankings.all })
       // Profile stats and "my events" depend on the same data.
-      void queryClient.invalidateQueries({ queryKey: qk.me })
+      void queryClient.invalidateQueries({ queryKey: qk.me.all })
     },
   })
 }
@@ -72,9 +76,9 @@ export function useDeleteEvent() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
       void queryClient.invalidateQueries({ queryKey: qk.monthlyEvents.all })
-      void queryClient.invalidateQueries({ queryKey: qk.rankings })
+      void queryClient.invalidateQueries({ queryKey: qk.rankings.all })
       // Profile stats and "my events" depend on the same data.
-      void queryClient.invalidateQueries({ queryKey: qk.me })
+      void queryClient.invalidateQueries({ queryKey: qk.me.all })
     },
   })
 }

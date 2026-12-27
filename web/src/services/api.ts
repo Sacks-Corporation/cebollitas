@@ -12,6 +12,15 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+/**
+ * Request config that scopes a GET (or the profile update) to a year. Pass the
+ * same year that is part of the query key, so a response is never cached under
+ * another year.
+ */
+export function withYear(year: number) {
+  return { headers: { 'X-Year': String(year) } }
+}
+
 // Custom event fired when an authenticated request gets a 401 (expired/invalid
 // JWT). The AuthProvider listens for it to log the user out and notify them.
 export const SESSION_EXPIRED_EVENT = 'auth:session-expired'

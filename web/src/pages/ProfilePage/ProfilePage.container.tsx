@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import { es } from '../../i18n/es'
+import { useYear } from '../../contexts/YearContext'
 import { useMe } from '../../hooks/useAuth'
 import { ProfileEditModal } from './ProfileEditModal'
 import { useMyEvents } from '../../hooks/useEvents'
@@ -16,7 +17,8 @@ import { ProfilePage, type StatView } from './ProfilePage'
 const FALLBACK_TONE = AVATAR_STYLES[6]
 
 export function ProfilePageContainer() {
-  const meQuery = useMe(true)
+  const { selectedYear, isPastYear } = useYear()
+  const meQuery = useMe(true, { keepPrevious: true })
   const eventsQuery = useMyEvents()
   const { data: users = [] } = useUsers()
 
@@ -32,7 +34,7 @@ export function ProfilePageContainer() {
   const stats: StatView[] = useMemo(() => {
     if (!profile) return []
     const { info } = profile
-    return [
+    const views: StatView[] = [
       {
         key: 'position',
         label: es.profilePosition,
@@ -43,7 +45,7 @@ export function ProfilePageContainer() {
         key: 'points',
         label: es.profilePoints,
         value: String(info.points),
-        caption: es.profileSeason.replace('{year}', String(new Date().getFullYear())),
+        caption: es.profileSeason.replace('{year}', String(selectedYear)),
       },
       {
         key: 'attendance',
@@ -62,7 +64,9 @@ export function ProfilePageContainer() {
         caption: info.organizations === 1 ? es.profileEventUnit : es.profileEventsUnit,
       },
     ]
-  }, [profile])
+    // While another year loads, the numbers on hand belong to the previous one.
+    return meQuery.isPlaceholderData ? views.map((view) => ({ ...view, value: es.noValue, caption: es.loading })) : views
+  }, [profile, selectedYear, meQuery.isPlaceholderData])
 
   const handleOpen = (event: Event) => {
     if (event.eventType === 'monthly_event') {
@@ -88,6 +92,7 @@ export function ProfilePageContainer() {
         events={eventsQuery.data ?? []}
         eventsLoading={eventsQuery.isLoading}
         eventsError={eventsQuery.isError}
+        noEventsMessage={isPastYear ? es.profileNoEventsPast.replace('{year}', String(selectedYear)) : es.profileNoEvents}
         members={members}
         isEventsOpen={isEventsOpen}
         onToggleEvents={() => setIsEventsOpen((open) => !open)}

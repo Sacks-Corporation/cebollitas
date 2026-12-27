@@ -17,6 +17,7 @@ export type WorldCupRow = {
 export type FootballWorldCupsPageProps = {
   isLoading: boolean
   isEmpty: boolean
+  emptyMessage: string
   rows: WorldCupRow[]
 }
 
@@ -30,7 +31,7 @@ const POSITION_STYLES: Record<number, string> = {
 }
 const DEFAULT_POSITION_STYLE = 'bg-app-chip text-ink-label'
 
-export function FootballWorldCupsPage({ isLoading, isEmpty, rows }: FootballWorldCupsPageProps) {
+export function FootballWorldCupsPage({ isLoading, isEmpty, emptyMessage, rows }: FootballWorldCupsPageProps) {
   return (
     <section className="flex flex-col gap-6">
       <h2 className="animate-fade-up font-display text-[36px] font-semibold tracking-[-.02em] text-ink">
@@ -41,7 +42,7 @@ export function FootballWorldCupsPage({ isLoading, isEmpty, rows }: FootballWorl
         <PageSpinner />
       ) : isEmpty ? (
         <p className="animate-fade-in rounded-[28px] border-[1.5px] border-dashed border-app-border-strong bg-app-surface px-6 py-12 text-center text-ink-muted">
-          {es.noData}
+          {emptyMessage}
         </p>
       ) : (
         <ol className="flex flex-col rounded-[28px] border border-app-border bg-app-surface p-2 shadow-card">

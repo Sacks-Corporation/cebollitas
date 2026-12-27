@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { es } from '../../i18n/es'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
+import { useYear } from '../../contexts/YearContext'
 import {
   useCebollitasMatches,
   useCreateCebollitasMatch,
@@ -13,6 +14,7 @@ import { useUsers } from '../../hooks/useUsers'
 import { buildMemberMap, displayNameOf } from '../../lib/avatars'
 import { formatDisplay, parseIso } from '../../lib/calendar'
 import { CEBOLLITAS_WINNER_STYLES } from '../../lib/cebollitas'
+import { isPastRecord } from '../../lib/year'
 import type { CebollitasMatch, CebollitasMatchPayload } from '../../types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { CebollitasMatchDetailModal } from './CebollitasMatchDetailModal'
@@ -26,6 +28,7 @@ const PANEL_NEUTRAL = 'border-app-border-soft bg-app-hover'
 export function FootballCebollitasMatchesPageContainer() {
   const { user, isAdmin } = useAuth()
   const { showToast } = useToast()
+  const { selectedYear, isPastYear } = useYear()
   const { data: matches = [], isLoading: matchesLoading } = useCebollitasMatches()
   const { data: users = [], isLoading: usersLoading } = useUsers()
 
@@ -70,7 +73,7 @@ export function FootballCebollitasMatchesPageContainer() {
           winnerClass: winner.chip,
           canchaLabel: es.canchaOption.replace('{n}', String(match.cancha)),
           panels: [panelFor('team1'), panelFor('team2')],
-          canManage: isAdmin || match.creatorId === user?.id,
+          canManage: !isPastRecord(match.date) && (isAdmin || match.creatorId === user?.id),
         }
       }),
     [matches, isAdmin, user?.id],
@@ -96,6 +99,8 @@ export function FootballCebollitasMatchesPageContainer() {
       <FootballCebollitasMatchesPage
         isLoading={matchesLoading || usersLoading}
         rows={rows}
+        canCreate={!isPastYear}
+        emptyMessage={isPastYear ? es.cebollitasEmptyPast.replace('{year}', String(selectedYear)) : es.cebollitasEmpty}
         onCreate={() => {
           setEditing(undefined)
           setShowModal(true)
