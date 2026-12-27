@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dotenv import load_dotenv  # noqa: E402
 
 YEAR = "2025"
-ALLOWED_DBS = {"cebollitas_dev"}
+ALLOWED_DBS = {"cebollitas_dev", "cebollitas"}
 BACKUP_DIR = API_DIR / "data" / "backups"
 EXPECTED_MATCHES = 145
 
