@@ -45,7 +45,8 @@ scripts/                      offline Python scripts (see below)
 - Auth: missing/non-Bearer header → 403, bad token → 401 "Token inválido.".
   Tokens issued by the old backend stay valid (same secret and format).
 - Rounding uses Python's banker's `round()`, and averages use Python 3.12's
-  compensated `sum()`.
+  compensated `sum()`. Exception: a monthly event's score is its exact average
+  rounded half up (`monthlyEventScore`: 6.48 → 6, 6.5 → 7).
 - Stored timestamps use Python's `isoformat()` (`...+00:00`); responses use
   Pydantic's format (`...Z`).
 - Votes use Fernet, so votes encrypted by the old backend still decrypt.

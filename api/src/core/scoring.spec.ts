@@ -1,4 +1,4 @@
-import { computeRankings, sportsOrganizerBonus, TRIP_POINTS } from './scoring';
+import { computeRankings, monthlyEventScore, monthlyOrganizerPoints, sportsOrganizerBonus, TRIP_POINTS } from './scoring';
 
 const byUser = (rows: ReturnType<typeof computeRankings>) => Object.fromEntries(rows.map((row) => [row.userId, row]));
 
@@ -57,13 +57,21 @@ describe('computeRankings', () => {
   it('prefers live vote averages over the stored one', () => {
     const users = [{ id: 'u1', name: 'A', email: 'a@a.com' }];
     const events = [{ id: 'e1', eventType: 'monthly_event', voteAverage: 2, attendeeIds: ['u1'], organizerId: 'u1' }];
-    expect(computeRankings(users, events, [], { e1: 8.5 })[0].totalPoints).toBe(85);
+    expect(computeRankings(users, events, [], { e1: 8.5 })[0].totalPoints).toBe(90);
   });
 
-  it('ceils the organizer average', () => {
+  it('rounds the monthly average half up to a whole score', () => {
+    const averages = [0, 5.49, 5.5, 5.8, 6, 6.48, 6.5, 7.01, 7.5, 8.5, 10];
+    expect(averages.map(monthlyEventScore)).toEqual([0, 5, 6, 6, 6, 6, 7, 7, 8, 9, 10]);
+    expect([5.8, 6.48, 6.5].map(monthlyOrganizerPoints)).toEqual([60, 60, 70]);
+    // Float noise must not push an exact half down.
+    expect(monthlyEventScore(6.499999999999999)).toBe(7);
+  });
+
+  it('rounds the organizer average down below the half', () => {
     const users = [{ id: 'u1', name: 'A', email: 'a@a.com' }];
-    const events = [{ id: 'e1', eventType: 'monthly_event', voteAverage: 7.01, attendeeIds: ['u1'], organizerId: 'u1' }];
-    expect(computeRankings(users, events)[0].totalPoints).toBe(71);
+    const events = [{ id: 'e1', eventType: 'monthly_event', voteAverage: 7.49, attendeeIds: ['u1'], organizerId: 'u1' }];
+    expect(computeRankings(users, events)[0].totalPoints).toBe(70);
   });
 
   it('gives the organizer zero without a vote average', () => {

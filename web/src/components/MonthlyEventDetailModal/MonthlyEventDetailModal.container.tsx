@@ -6,7 +6,7 @@ import { useEventDetail } from '../../hooks/useEvents'
 import { useModalClose } from '../../hooks/useModalClose'
 import { useMyVote } from '../../hooks/useVotes'
 import { buildMemberMap, memberFor } from '../../lib/avatars'
-import { formatAverage, formatLongDate, formatMoney, formatMyAverage } from '../../lib/format'
+import { formatAverage, formatLongDate, formatMoney } from '../../lib/format'
 import { canVoteEvent } from '../../lib/votes'
 import { resolveApiUrl } from '../../services/api'
 import type { Event, User } from '../../types'
@@ -66,7 +66,7 @@ export function MonthlyEventDetailModalContainer({ event, users, onClose, onVote
         { label: es.voteFieldCost, value: cost },
         { label: es.voteFieldOriginality, value: originality },
       ],
-      averageText: formatMyAverage((fun + cost + originality) / 3),
+      averageText: formatAverage((fun + cost + originality) / 3),
     }
   } else {
     vote = { status: 'none', scores: [], averageText: '' }

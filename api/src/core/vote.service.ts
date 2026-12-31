@@ -2,8 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { getEnv } from '../config/env';
 import { Fernet, InvalidToken } from '../common/crypto/fernet';
-import { isoToEpochMs, pyRound } from '../common/py-compat';
+import { isoToEpochMs } from '../common/py-compat';
 import { DataStoreService, Dict } from '../persistence/data-store.service';
+import { monthlyEventScore } from './scoring';
 
 export const VOTING_WINDOW_DAYS = 30;
 
@@ -80,10 +81,11 @@ export class VoteService {
     return votes.filter((vote) => vote.eventId === eventId).length;
   }
 
+  /** The event's whole score, or null when nobody voted. */
   async getEventGeneralAverage(eventId: string): Promise<number | null> {
     const scores = await this.decryptEventScores(eventId);
     if (!scores.length) return null;
-    return pyRound(sum(scores) / scores.length, 1);
+    return monthlyEventScore(sum(scores) / scores.length);
   }
 
   async decryptEventScores(eventId: string): Promise<number[]> {
@@ -118,8 +120,8 @@ export class VoteService {
 
 /**
  * Python 3.12+ `sum()` over floats, which uses Neumaier compensated summation
- * (the API runs on 3.12, see api/.python-version). Matters for values like
- * `ceil(average * 10)` where one ulp changes the result.
+ * (the API runs on 3.12, see api/.python-version). Keeps the
+ * averages identical to the ones the Python API computed.
  */
 export function sum(values: number[]): number {
   let total = 0;

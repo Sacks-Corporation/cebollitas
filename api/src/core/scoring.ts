@@ -33,6 +33,21 @@ export function sportsOrganizerBonus(organizedCount: number): number {
   return Math.min(Math.floor(organizedCount / SPORTS_EVENTS_PER_BONUS), SPORTS_BONUS_MAX_TIMES) * SPORTS_EVENT_BONUS;
 }
 
+/**
+ * Whole score of a monthly event: its exact vote average rounded half up
+ * (6.48 -> 6, 6.5 -> 7). Used for both the points and the average shown in the
+ * app, so they always match. Never pass an already rounded average (6.48 -> 6.5
+ * -> 7). Float noise is cleaned first, so 6.499999999999999 counts as 6.5.
+ */
+export function monthlyEventScore(average: number): number {
+  return Math.floor(pyRound(average, 9) + 0.5);
+}
+
+/** Points for organizing a monthly event: its whole score times 10. */
+export function monthlyOrganizerPoints(average: number): number {
+  return monthlyEventScore(average) * 10;
+}
+
 /** Python's `x or default` for the values found in stored documents. */
 function orDefault<T>(value: T | null | undefined, fallback: T): T {
   return value === null || value === undefined || (value as unknown) === 0 || (value as unknown) === '' ? fallback : value;
@@ -70,7 +85,7 @@ export function computeRankings(
             ? averages[event.id]
             : undefined;
           if (average === undefined || average === null) average = orDefault(event.voteAverage, 0);
-          add(totals, attendeeId, Math.ceil((average as number) * 10));
+          add(totals, attendeeId, monthlyOrganizerPoints(average as number));
         } else {
           add(totals, attendeeId, MONTHLY_ATTENDEE_POINTS);
         }

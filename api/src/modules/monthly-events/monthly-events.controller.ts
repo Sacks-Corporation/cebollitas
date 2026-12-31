@@ -2,13 +2,14 @@ import { Controller, Get, HttpCode, Post, Put, UploadedFiles } from '@nestjs/com
 import { CurrentUser, CurrentUserData } from '../../common/auth/current-user';
 import { Authenticated } from '../../common/auth/guards';
 import { httpError } from '../../common/http-errors';
-import { isoMonth, pyRound, pyUtcNowIso } from '../../common/py-compat';
+import { isoMonth, pyUtcNowIso } from '../../common/py-compat';
 import { AcceptUploads, requireUploadedFile } from '../../common/upload';
 import { pyInt, pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams } from '../../common/validation/request-validation';
 import { assertYearEditable, filterByYear, RequestYear, yearOf } from '../../common/year';
 import { ImageService } from '../../core/image.service';
 import { RolesService } from '../../core/roles.service';
+import { monthlyEventScore } from '../../core/scoring';
 import { VoteService } from '../../core/vote.service';
 import { DataStoreService } from '../../persistence/data-store.service';
 import { EventCreate, EventInput, EventUpdate, MIN_ATTENDEES_MSG, MIN_EVENT_ATTENDEES, serializeEvent } from '../events/events.schemas';
@@ -44,7 +45,7 @@ export class MonthlyEventsController {
         month,
         organizerName: key in assignments ? assignments[key] : 'Sin asignar',
         event: event ? serializeEvent(event) : null,
-        generalAverage: average === undefined ? null : pyRound(average, 1),
+        generalAverage: average === undefined ? null : monthlyEventScore(average),
       });
     }
     return cards;

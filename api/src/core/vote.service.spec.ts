@@ -20,12 +20,18 @@ describe('VoteService.getEventGeneralAverage', () => {
     else process.env.VOTE_ENCRYPTION_KEY = previousKey;
   });
 
-  it('rounds to one decimal and ignores votes of other events', async () => {
+  it('returns the whole score and ignores votes of other events', async () => {
     addVote('e1', { fun: 9, cost: 8, originality: 8 }); // 8.333...
     addVote('e1', { fun: 9, cost: 8, originality: 9 }); // 8.666...
     addVote('e1', { fun: 8, cost: 8, originality: 8 }); // 8
     addVote('e2', { fun: 1, cost: 1, originality: 1 });
-    expect(await service.getEventGeneralAverage('e1')).toBe(8.3);
+    expect(await service.getEventGeneralAverage('e1')).toBe(8);
+  });
+
+  it('rounds an exact half up', async () => {
+    addVote('e1', { fun: 6, cost: 6, originality: 6 });
+    addVote('e1', { fun: 7, cost: 7, originality: 7 });
+    expect(await service.getEventGeneralAverage('e1')).toBe(7);
   });
 
   it('returns null when nobody voted', async () => {
