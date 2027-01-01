@@ -23,3 +23,19 @@ export function formatLongDate(iso: string): string {
 export function formatPercent(value: number): string {
   return `${percentFormatter.format(value)}%`
 }
+
+const nameList = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' })
+
+/** "Fer", "Fer y Risitos"; "e" before an i- sound is handled by Intl. */
+export function formatNames(names: string[]): string {
+  return nameList.format(names)
+}
+
+export function organizerLabel(count: number): string {
+  return count > 1 ? es.organizers : es.organizer
+}
+
+/** "Enero", or "Enero – Febrero" for a period of two months. */
+export function formatPeriod(months: number[]): string {
+  return months.map((month) => es.months[month - 1] ?? '').join(' – ')
+}

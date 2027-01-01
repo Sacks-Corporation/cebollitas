@@ -9,6 +9,7 @@ import { useCreateMonthlyEvent, useMonthlyEvents, useUpdateMonthlyEvent } from '
 import { useUsers } from '../../hooks/useUsers'
 import { useHasVotedMany } from '../../hooks/useVotes'
 import { buildMemberMap } from '../../lib/avatars'
+import { monthsOf, organizerNamesOf } from '../../lib/organizers'
 import { canVoteEvent } from '../../lib/votes'
 import { currentYear, isPastRecord } from '../../lib/year'
 import type { Event, MonthlyEventCard } from '../../types'
@@ -42,20 +43,23 @@ export function MonthlyEventPageContainer() {
   // UTC like the year. No month is "current" outside the current year.
   const currentMonth = selectedYear === currentYear() ? new Date().getUTCMonth() + 1 : null
 
-  const editingOrganizerUser = editingCard ? users.find((member) => member.name === editingCard.card.organizerName) : undefined
-  const editingOrganizerLabel =
-    (editingOrganizerUser && members.get(editingOrganizerUser.id)?.displayName) || editingCard?.card.organizerName || ''
+  // Assigned organizers are matched by name.
+  const assigneesOf = (card: MonthlyEventCard) =>
+    organizerNamesOf(card).map((name) => ({ name, user: users.find((member) => member.name === name) }))
+  const isAssignedTo = (card: MonthlyEventCard) =>
+    Boolean(user) && assigneesOf(card).some((assignee) => assignee.user?.id === user!.id)
 
   const items: MonthItem[] = cards.map((card) => {
-    // The assigned organizer is matched by name; "Sin asignar" matches nobody.
-    const organizerUser = users.find((member) => member.name === card.organizerName)
-    const isAssignedOrganizer = Boolean(organizerUser && user && organizerUser.id === user.id)
-    const isCurrentMonth = card.month === currentMonth
+    const isAssignedOrganizer = isAssignedTo(card)
+    const isCurrentMonth = currentMonth !== null && monthsOf(card).includes(currentMonth)
     const isCreator = Boolean(card.event && user && card.event.creatorId === user.id)
     const isEditable = Boolean(card.event) && !isPastRecord(card.event!.date)
     return {
       card,
-      organizer: organizerUser ? members.get(organizerUser.id) : undefined,
+      organizers: assigneesOf(card).map((assignee) => ({
+        name: assignee.name,
+        member: assignee.user ? members.get(assignee.user.id) : undefined,
+      })),
       isCurrentMonth,
       showOrganizeNotice: !card.event && isAssignedOrganizer && isCurrentMonth,
       canCreate: !isPastYear && !card.event && (isAdmin || (isAssignedOrganizer && isCurrentMonth)),
@@ -70,13 +74,9 @@ export function MonthlyEventPageContainer() {
     if (!editingCard) {
       return
     }
-    const organizerUser = users.find((member) => member.name === editingCard.card.organizerName)
-    const isAssignedOrganizer = Boolean(organizerUser && user && organizerUser.id === user.id)
-    const payload = {
-      ...values,
-      eventType: 'monthly_event' as const,
-      organizerId: organizerUser?.id ?? null,
-    }
+    const isAssignedOrganizer = isAssignedTo(editingCard.card)
+    // No organizers in the payload: the API takes them from the assignments.
+    const payload = { ...values, eventType: 'monthly_event' as const }
     try {
       if (editingCard.event) {
         await updateMonthlyEvent.mutateAsync({ eventId: editingCard.event.id, payload })
@@ -109,8 +109,10 @@ export function MonthlyEventPageContainer() {
 
       {editingCard ? (
         <MonthlyEventModal
-          monthLabel={es.months[editingCard.card.month - 1] ?? ''}
-          organizerName={editingOrganizerLabel}
+          months={monthsOf(editingCard.card)}
+          organizerNames={assigneesOf(editingCard.card).map(
+            (assignee) => (assignee.user && members.get(assignee.user.id)?.displayName) || assignee.name,
+          )}
           users={users}
           initial={editingCard.event}
           onClose={() => setEditingCard(null)}

@@ -10,6 +10,7 @@ import { opt, serializeDate } from '../../common/serialize';
 import { pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams, VQuery } from '../../common/validation/request-validation';
 import { assertYearEditable, filterByYear, RequestYear } from '../../common/year';
+import { organizerIdsOf } from '../../core/organizers';
 import { VoteService } from '../../core/vote.service';
 import { DataStoreService } from '../../persistence/data-store.service';
 import { serializeUserRef } from '../users/users.schemas';
@@ -20,11 +21,21 @@ import {
   EventUpdate,
   MIN_ATTENDEES_MSG,
   MIN_EVENT_ATTENDEES,
+  payloadOrganizerIds,
   serializeEvent,
+  SINGLE_ORGANIZER_MSG,
+  toStoredFields,
 } from './events.schemas';
 import { sortEventsNewestFirst } from './events.service';
 
 const EventIdParam = { event_id: pyStr() };
+
+/** Regular gatherings do not allow several organizers yet. */
+function singleOrganizerIds(payload: EventInput): string[] {
+  const organizerIds = payloadOrganizerIds(payload);
+  if (organizerIds.length > 1) throw httpError(400, SINGLE_ORGANIZER_MSG);
+  return organizerIds;
+}
 
 @Controller('api/events')
 export class EventsController {
@@ -54,8 +65,16 @@ export class EventsController {
   async createEvent(@VBody() payload: EventInput, @CurrentUser() currentUser: CurrentUserData) {
     if (payload.attendeeIds.length < MIN_EVENT_ATTENDEES) throw httpError(400, MIN_ATTENDEES_MSG);
 
+    const organizerIds = singleOrganizerIds(payload);
+
     const now = pyUtcNowIso();
-    const event = { ...payload, id: randomUUID(), creatorId: currentUser.id, createdAt: now, updatedAt: now };
+    const event = {
+      ...toStoredFields(payload, organizerIds),
+      id: randomUUID(),
+      creatorId: currentUser.id,
+      createdAt: now,
+      updatedAt: now,
+    };
 
     const events = await this.store.eventsRepo.read();
     events.push(event);
@@ -85,7 +104,10 @@ export class EventsController {
       .map((attendeeId: string) => usersById.get(attendeeId))
       .filter((user: unknown) => user !== undefined)
       .map(serializeUserRef);
-    const organizerUser = usersById.get(event.organizerId || '');
+    const organizers = organizerIdsOf(event)
+      .map((organizerId) => usersById.get(organizerId))
+      .filter((user) => user !== undefined)
+      .map(serializeUserRef);
 
     return {
       id: event.id,
@@ -100,7 +122,9 @@ export class EventsController {
       voteAverage: opt(event.voteAverage),
       generalAverage: await this.votes.getEventGeneralAverage(eventId),
       voteCount: await this.votes.countEventVotes(eventId),
-      organizer: organizerUser ? serializeUserRef(organizerUser) : null,
+      // `organizer` is temporary compatibility for a web that does not read `organizers` yet.
+      organizer: organizers[0] ?? null,
+      organizers,
       attendees,
     };
   }
@@ -122,8 +146,11 @@ export class EventsController {
     if (event.creatorId !== currentUser.id) throw httpError(403, 'Solo podés editar tus eventos.');
     assertYearEditable(event.date);
 
+    // A monthly event's organizers come from the assignments, never from this payload.
+    const organizerIds = event.eventType === 'monthly_event' ? organizerIdsOf(event) : singleOrganizerIds(payload);
+
     const updated = {
-      ...payload,
+      ...toStoredFields(payload, organizerIds),
       id: event.id,
       creatorId: event.creatorId,
       createdAt: event.createdAt,

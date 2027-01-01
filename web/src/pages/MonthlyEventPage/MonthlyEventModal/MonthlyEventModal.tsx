@@ -15,6 +15,8 @@ export type MonthlyEventModalProps = {
   titleId: string
   heading: string
   subtitle: string
+  /** Informative text under the amount field. */
+  amountHint?: string
   isClosing: boolean
   /** Saving or uploading: blocks closing and submitting. */
   isBusy: boolean
@@ -62,6 +64,7 @@ export function MonthlyEventModal({
   titleId,
   heading,
   subtitle,
+  amountHint,
   isClosing,
   isBusy,
   isSubmitting,
@@ -149,6 +152,7 @@ export function MonthlyEventModal({
               inputMode="decimal"
               min={0}
               step="0.01"
+              helperText={amountHint}
             />
           </div>
 

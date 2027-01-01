@@ -5,6 +5,8 @@ import { useEventDetail } from '../../hooks/useEvents'
 import { useModalClose } from '../../hooks/useModalClose'
 import { buildMemberMap, memberFor } from '../../lib/avatars'
 import { EVENT_TYPE_STYLES } from '../../lib/eventTypes'
+import { formatNames, organizerLabel } from '../../lib/format'
+import { organizersOf } from '../../lib/organizers'
 import type { User } from '../../types'
 import { EventDetailModal, type EventDetailView } from './EventDetailModal'
 
@@ -20,6 +22,10 @@ export function EventDetailModalContainer({ eventId, users, onClose }: Props) {
   const { isClosing, requestClose } = useModalClose(onClose)
   const members = useMemo(() => buildMemberMap(users), [users])
 
+  const organizerNames = detail
+    ? organizersOf(detail).map((ref) => memberFor(members, ref.id, ref.name, ref.nickname).displayName)
+    : []
+
   const view: EventDetailView | null = detail
     ? {
         title: detail.title,
@@ -28,8 +34,8 @@ export function EventDetailModalContainer({ eventId, users, onClose }: Props) {
         inkClass: EVENT_TYPE_STYLES[detail.eventType].ink,
         gradientClass: EVENT_TYPE_STYLES[detail.eventType].gradient,
         // Plain string slicing: `new Date(iso)` would shift the day with the timezone.
-        meta: `${Number(detail.date.slice(8, 10))} de ${es.months[Number(detail.date.slice(5, 7)) - 1]} · ${es.organizer}: ${
-          detail.organizer ? memberFor(members, detail.organizer.id, detail.organizer.name, detail.organizer.nickname).displayName : es.noOrganizer
+        meta: `${Number(detail.date.slice(8, 10))} de ${es.months[Number(detail.date.slice(5, 7)) - 1]} · ${organizerLabel(organizerNames.length)}: ${
+          organizerNames.length ? formatNames(organizerNames) : es.noOrganizer
         }`,
         people: detail.attendees.map((attendee) => memberFor(members, attendee.id, attendee.name, attendee.nickname, attendee.photoId)),
       }

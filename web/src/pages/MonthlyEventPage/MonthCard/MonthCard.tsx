@@ -4,6 +4,15 @@ import { ImageIcon, MapPin, Pencil, Star, Trash2 } from 'lucide-react'
 import { es } from '../../../i18n/es'
 import { Avatar } from '../../../components/Avatar'
 import { Button } from '../../../components/Button'
+import { organizerLabel } from '../../../lib/format'
+
+export type OrganizerView = {
+  key: string
+  name: string
+  photoUrl: string | null
+  initials: string
+  toneClass: string
+}
 
 export type MonthCardProps = {
   index: number
@@ -14,10 +23,10 @@ export type MonthCardProps = {
   imageAlt: string
   /** Background + ink of the month's pastel placeholder. */
   placeholderToneClass: string
-  organizerName: string
-  organizerPhotoUrl: string | null
-  organizerInitials: string
-  organizerToneClass: string
+  /** Two-month period. */
+  isBimester: boolean
+  /** At least one entry (a placeholder when unassigned). */
+  organizers: OrganizerView[]
   /** null when the month has no event yet. */
   eventTitle: string | null
   location: string | null
@@ -65,10 +74,8 @@ export function MonthCard({
   imagePosition,
   imageAlt,
   placeholderToneClass,
-  organizerName,
-  organizerPhotoUrl,
-  organizerInitials,
-  organizerToneClass,
+  isBimester,
+  organizers,
   eventTitle,
   location,
   amountText,
@@ -89,6 +96,36 @@ export function MonthCard({
   onVote,
 }: MonthCardProps) {
   const hasBottom = showOrganizeNotice || canCreate || canVote
+  const [first] = organizers
+  const isShared = organizers.length > 1
+
+  const actions =
+    canEdit || canDelete ? (
+      <div className="relative z-10 -my-1 -mr-2 flex shrink-0 items-center gap-0.5">
+        {canEdit ? (
+          <button
+            type="button"
+            aria-label={editLabel}
+            title={editLabel}
+            onClick={onEdit}
+            className={clsx(ACTION, 'text-ink-muted hover:bg-primary-50 hover:text-primary-700')}
+          >
+            <Pencil size={17} aria-hidden="true" />
+          </button>
+        ) : null}
+        {canDelete ? (
+          <button
+            type="button"
+            aria-label={deleteLabel}
+            title={deleteLabel}
+            onClick={onDelete}
+            className={clsx(ACTION, 'text-error hover:bg-error-bg')}
+          >
+            <Trash2 size={17} aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
+    ) : null
 
   return (
     <li
@@ -109,50 +146,49 @@ export function MonthCard({
             <ImageIcon size={34} strokeWidth={1.5} className="opacity-[.55]" />
           </div>
         )}
-        <span className="absolute left-3 top-3 inline-flex h-[30px] items-center rounded-full bg-app-surface/90 px-3.5 font-display text-[15px] font-semibold text-ink backdrop-blur-sm">
+        <span
+          className={clsx(
+            'absolute left-3 top-3 inline-flex h-[30px] items-center rounded-full bg-app-surface/90 font-display font-semibold text-ink backdrop-blur-sm',
+            // Smaller so a two-month title and the "current" badge fit a 260px card.
+            isBimester ? 'px-3 text-[13px]' : 'px-3.5 text-[15px]',
+          )}
+        >
           {monthLabel}
         </span>
         {isCurrentMonth ? (
           <span className="absolute right-3 top-3 inline-flex h-[26px] items-center rounded-full bg-ink px-2.5 text-xs font-semibold text-app-surface">
-            {es.monthCurrent}
+            {isBimester ? es.bimesterCurrent : es.monthCurrent}
           </span>
         ) : null}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 px-[18px] pb-[18px] pt-4">
-        <div className="flex items-center gap-2.5">
-          <Avatar initials={organizerInitials} toneClass={organizerToneClass} imageUrl={organizerPhotoUrl} size={30} />
-          <div className="flex min-w-0 flex-1 flex-col leading-tight">
-            <span className="text-[11.5px] text-ink-muted">{es.organizer}</span>
-            <span className="truncate text-sm font-semibold">{organizerName}</span>
-          </div>
-          {canEdit || canDelete ? (
-            <div className="relative z-10 -my-1 -mr-2 flex shrink-0 items-center gap-0.5">
-              {canEdit ? (
-                <button
-                  type="button"
-                  aria-label={editLabel}
-                  title={editLabel}
-                  onClick={onEdit}
-                  className={clsx(ACTION, 'text-ink-muted hover:bg-primary-50 hover:text-primary-700')}
-                >
-                  <Pencil size={17} aria-hidden="true" />
-                </button>
-              ) : null}
-              {canDelete ? (
-                <button
-                  type="button"
-                  aria-label={deleteLabel}
-                  title={deleteLabel}
-                  onClick={onDelete}
-                  className={clsx(ACTION, 'text-error hover:bg-error-bg')}
-                >
-                  <Trash2 size={17} aria-hidden="true" />
-                </button>
-              ) : null}
+        {isShared ? (
+          // One row per person, wrapping names: neither organizer gets truncated away.
+          <div className="flex items-start gap-2.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5 leading-tight">
+              <span className="text-[11.5px] text-ink-muted">{organizerLabel(organizers.length)}</span>
+              <ul className="flex flex-col gap-1.5">
+                {organizers.map((person) => (
+                  <li key={person.key} className="flex items-center gap-2">
+                    <Avatar initials={person.initials} toneClass={person.toneClass} imageUrl={person.photoUrl} size={26} />
+                    <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{person.name}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          ) : null}
-        </div>
+            {actions}
+          </div>
+        ) : (
+          <div className="flex items-center gap-2.5">
+            <Avatar initials={first.initials} toneClass={first.toneClass} imageUrl={first.photoUrl} size={30} />
+            <div className="flex min-w-0 flex-1 flex-col leading-tight">
+              <span className="text-[11.5px] text-ink-muted">{es.organizer}</span>
+              <span className="truncate text-sm font-semibold">{first.name}</span>
+            </div>
+            {actions}
+          </div>
+        )}
 
         {eventTitle ? (
           <div className="flex flex-col gap-2">
@@ -186,7 +222,7 @@ export function MonthCard({
           <div className="mt-auto flex flex-col gap-2.5">
             {showOrganizeNotice ? (
               <span className="rounded-2xl bg-primary-50 px-3 py-2.5 text-[13px] font-semibold text-primary-700">
-                {es.monthOrganizerMessage}
+                {isBimester ? es.bimesterOrganizerMessage : es.monthOrganizerMessage}
               </span>
             ) : null}
             {canCreate ? (

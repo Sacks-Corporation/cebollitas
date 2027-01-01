@@ -1,4 +1,5 @@
 import { Controller, Get, HttpCode, Post, Put, UploadedFiles } from '@nestjs/common';
+import { FIRST_BIMONTHLY_YEAR, periodMonths, periodStartMonths } from '../../common/bimester';
 import { CurrentUser, CurrentUserData } from '../../common/auth/current-user';
 import { Authenticated } from '../../common/auth/guards';
 import { httpError } from '../../common/http-errors';
@@ -8,11 +9,12 @@ import { pyInt, pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams } from '../../common/validation/request-validation';
 import { assertYearEditable, filterByYear, RequestYear, yearOf } from '../../common/year';
 import { ImageService } from '../../core/image.service';
+import { organizerIdsOf, uniqueOrganizerIds } from '../../core/organizers';
 import { RolesService } from '../../core/roles.service';
 import { monthlyEventScore } from '../../core/scoring';
 import { VoteService } from '../../core/vote.service';
 import { DataStoreService } from '../../persistence/data-store.service';
-import { EventCreate, EventInput, EventUpdate, MIN_ATTENDEES_MSG, MIN_EVENT_ATTENDEES, serializeEvent } from '../events/events.schemas';
+import { EventCreate, EventInput, EventUpdate, MIN_ATTENDEES_MSG, MIN_EVENT_ATTENDEES, serializeEvent, toStoredFields } from '../events/events.schemas';
 import { MonthlyEventsService } from './monthly-events.service';
 
 export const MonthParam = { month: pyInt() };
@@ -34,16 +36,20 @@ export class MonthlyEventsController {
     const events = filterByYear(await this.store.eventsRepo.read(), year);
     const averages = await this.votes.getVoteAveragesByEvent();
     const cards = [];
-    for (let month = 1; month <= 12; month++) {
+    for (const month of periodStartMonths(year)) {
+      const months = periodMonths(year, month);
       // `assignedMonth` is present only in imported historical events held outside their month.
       const event = events.find(
-        (item) => item.eventType === 'monthly_event' && (item.assignedMonth ?? isoMonth(item.date)) === month,
+        (item) => item.eventType === 'monthly_event' && months.includes(item.assignedMonth ?? isoMonth(item.date)),
       );
       const average = event ? averages[event.id] : undefined;
-      const key = String(month);
+      const organizerNames = months.map((periodMonth) => assignments[String(periodMonth)]).filter(Boolean);
       cards.push({
         month,
-        organizerName: key in assignments ? assignments[key] : 'Sin asignar',
+        months,
+        organizerNames,
+        // Temporary compatibility for a web that does not read `organizerNames` yet.
+        organizerName: organizerNames[0] ?? 'Sin asignar',
         event: event ? serializeEvent(event) : null,
         generalAverage: average === undefined ? null : monthlyEventScore(average),
       });
@@ -86,18 +92,29 @@ export class MonthlyEventsController {
     const event = events[idx];
     if (event.eventType !== 'monthly_event') throw httpError(400, 'No es un evento del mes.');
 
-    const assignedUser = await this.monthly.resolveAssignedOrganizer(yearOf(event.date)!, isoMonth(event.date));
+    const year = yearOf(event.date)!;
+    const month = isoMonth(event.date);
+    const assignments = await this.monthly.getPeriodAssignments(year, month);
     const isCreator = event.creatorId === currentUser.id;
-    const isAssigned = assignedUser !== undefined && assignedUser.id === currentUser.id;
+    const isAssigned = assignments.some(({ user }) => user?.id === currentUser.id);
     if (!(isCreator || isAssigned || (await this.roles.isAdmin(currentUser)))) {
       throw httpError(403, 'No tenés permisos para editar este evento.');
     }
     assertYearEditable(event.date);
+    if (
+      year >= FIRST_BIMONTHLY_YEAR &&
+      (yearOf(payload.date) !== year || !periodMonths(year, month).includes(isoMonth(payload.date)))
+    ) {
+      throw httpError(400, 'La fecha tiene que estar dentro del bimestre.');
+    }
 
+    // Organizers come from the assignments, never from the payload.
+    const organizerIds = assignments.every(({ user }) => user)
+      ? uniqueOrganizerIds(assignments.map(({ user }) => user!.id))
+      : organizerIdsOf(event);
     const updated = {
-      ...payload,
+      ...toStoredFields(payload, organizerIds),
       eventType: 'monthly_event',
-      organizerId: assignedUser ? assignedUser.id : (event.organizerId ?? null),
       id: event.id,
       creatorId: event.creatorId,
       createdAt: event.createdAt,

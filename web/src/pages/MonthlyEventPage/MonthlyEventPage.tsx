@@ -1,13 +1,12 @@
 import { es } from '../../i18n/es'
-import type { AvatarMember } from '../../lib/avatars'
 import type { Event, MonthlyEventCard } from '../../types'
 import { PageSpinner } from '../../components/Spinner'
-import { MonthCard } from './MonthCard'
+import { MonthCard, type AssignedOrganizer } from './MonthCard'
 
 export type MonthItem = {
   card: MonthlyEventCard
-  /** Assigned organizer when the card's organizer name matches a user. */
-  organizer?: AvatarMember
+  /** Empty when nobody is assigned. */
+  organizers: AssignedOrganizer[]
   isCurrentMonth: boolean
   showOrganizeNotice: boolean
   canCreate: boolean

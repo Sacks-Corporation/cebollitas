@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useYear } from '../contexts/YearContext'
+import { withLegacyOrganizer } from '../lib/organizers'
 import { api, withYear } from '../services/api'
 import type { Event, EventDetail } from '../types'
 import { qk, type EventsFilters } from './queryKeys'
@@ -39,12 +40,15 @@ export function useEventDetail(eventId: string | null | undefined) {
   })
 }
 
-type CreateEventPayload = Omit<Event, 'id' | 'creatorId' | 'createdAt' | 'updatedAt'>
+type CreateEventPayload = Omit<
+  Event,
+  'id' | 'creatorId' | 'createdAt' | 'updatedAt' | 'organizerId' | 'organizerIds'
+> & { organizerIds: string[] }
 
 export function useCreateEvent() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (payload: CreateEventPayload) => api.post<Event>('/api/events', payload).then((res) => res.data),
+    mutationFn: (payload: CreateEventPayload) => api.post<Event>('/api/events', withLegacyOrganizer(payload)).then((res) => res.data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
       void queryClient.invalidateQueries({ queryKey: qk.rankings.all })
@@ -58,7 +62,7 @@ export function useUpdateEvent() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: CreateEventPayload }) =>
-      api.put<Event>(`/api/events/${id}`, payload).then((res) => res.data),
+      api.put<Event>(`/api/events/${id}`, withLegacyOrganizer(payload)).then((res) => res.data),
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: qk.events.all })
       void queryClient.invalidateQueries({ queryKey: qk.events.detail(variables.id) })

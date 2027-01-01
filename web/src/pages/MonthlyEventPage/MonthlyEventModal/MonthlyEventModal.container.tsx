@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useMemo } from 'react'
 import { useController, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -7,6 +7,8 @@ import { es } from '../../../i18n/es'
 import { useToast } from '../../../contexts/ToastContext'
 import { useUploadMonthlyEventImage } from '../../../hooks/useImages'
 import { useModalClose } from '../../../hooks/useModalClose'
+import { daysInMonth, toIso } from '../../../lib/calendar'
+import { formatNames, formatPeriod, organizerLabel } from '../../../lib/format'
 import type { Event, User } from '../../../types'
 import { MonthlyEventModal } from './MonthlyEventModal'
 
@@ -14,7 +16,10 @@ const MIN_ATTENDEES = 4
 const DESCRIPTION_MAX = 1000
 const DEFAULT_POSITION = '50% 50%'
 
-const schema = z.object({
+type DateRange = { min: string; max: string; period: string }
+
+/** `bimester` narrows the date when the card covers two months. */
+const buildSchema = (bimester: DateRange | null) => z.object({
   title: z.string().trim().min(1, { error: es.titleRequired }).max(100),
   description: z.string().trim().min(1, { error: es.descriptionRequired }).max(DESCRIPTION_MAX),
   date: z
@@ -22,6 +27,9 @@ const schema = z.object({
     .min(1, { error: es.dateRequired })
     .refine((value) => Number(value.slice(0, 4)) === new Date().getFullYear(), {
       error: es.dateCurrentYearError,
+    })
+    .refine((value) => !bimester || (value >= bimester.min && value <= bimester.max), {
+      error: es.dateBimesterError.replace('{period}', bimester?.period ?? ''),
     }),
   location: z.string().trim().min(1, { error: es.locationRequired }).max(200),
   // Kept as a string so an empty field fails (Number('') is 0); 0 itself is valid.
@@ -35,12 +43,14 @@ const schema = z.object({
   attendeeIds: z.array(z.string()).min(MIN_ATTENDEES, { error: es.minAttendeesError }),
 })
 
-type FormValues = z.infer<typeof schema>
+type FormValues = z.infer<ReturnType<typeof buildSchema>>
 export type MonthlyEventSubmitValues = Omit<FormValues, 'amount'> & { amount: number }
 
 export type MonthlyEventModalContainerProps = {
-  monthLabel: string
-  organizerName: string
+  /** Months covered by the card (one or two). */
+  months: number[]
+  /** Display names; empty when nobody is assigned. */
+  organizerNames: string[]
   users: User[]
   initial?: Event
   onClose: () => void
@@ -48,8 +58,8 @@ export type MonthlyEventModalContainerProps = {
 }
 
 export function MonthlyEventModalContainer({
-  monthLabel,
-  organizerName,
+  months,
+  organizerNames,
   users,
   initial,
   onClose,
@@ -58,6 +68,18 @@ export function MonthlyEventModalContainer({
   const titleId = useId()
   const { showToast } = useToast()
   const currentYear = new Date().getFullYear()
+  const periodLabel = formatPeriod(months)
+  const isBimester = months.length > 1
+  const firstMonth = months[0]
+  const lastMonth = months[months.length - 1]
+  const dateMin = isBimester ? toIso(currentYear, firstMonth, 1) : `${currentYear}-01-01`
+  const dateMax = isBimester
+    ? toIso(currentYear, lastMonth, daysInMonth(currentYear, lastMonth))
+    : `${currentYear}-12-31`
+  const schema = useMemo(
+    () => buildSchema(isBimester ? { min: dateMin, max: dateMax, period: periodLabel } : null),
+    [isBimester, dateMin, dateMax, periodLabel],
+  )
   const { register, handleSubmit, control, setValue, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: initial
@@ -132,7 +154,10 @@ export function MonthlyEventModalContainer({
     <MonthlyEventModal
       titleId={titleId}
       heading={initial ? es.editMonthlyEvent : es.createMonthlyEvent}
-      subtitle={`${monthLabel} · ${es.organizer}: ${organizerName}`}
+      subtitle={`${periodLabel} · ${organizerLabel(organizerNames.length)}: ${
+        organizerNames.length ? formatNames(organizerNames) : es.monthUnassigned
+      }`}
+      amountHint={isBimester ? es.amountSuggestedCap : undefined}
       isClosing={isClosing}
       isBusy={isBusy}
       isSubmitting={isSubmitting}
@@ -154,8 +179,8 @@ export function MonthlyEventModalContainer({
       onDateChange={date.onChange}
       onDateBlur={date.onBlur}
       dateTriggerRef={date.ref}
-      dateMin={`${currentYear}-01-01`}
-      dateMax={`${currentYear}-12-31`}
+      dateMin={dateMin}
+      dateMax={dateMax}
       imageUrl={image.value}
       imagePosition={imagePosition}
       isUploading={isUploading}

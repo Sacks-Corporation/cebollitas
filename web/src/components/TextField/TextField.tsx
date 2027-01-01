@@ -9,6 +9,7 @@ export type TextFieldProps = {
   error?: string
   multiline: boolean
   counter?: string
+  helperText?: string
   shakeKey: number
   type?: HTMLInputTypeAttribute
   inputMode?: HTMLAttributes<HTMLInputElement>['inputMode']
@@ -31,8 +32,10 @@ const LABEL =
  * focused or has a value (`placeholder-shown` with a single-space placeholder),
  * so it works with uncontrolled react-hook-form inputs and edit-mode defaults.
  */
-export function TextField({ id, label, field, error, multiline, counter, shakeKey, type, inputMode, min, step }: TextFieldProps) {
+export function TextField({ id, label, field, error, multiline, counter, helperText, shakeKey, type, inputMode, min, step }: TextFieldProps) {
   const errorId = `${id}-error`
+  const helperId = `${id}-helper`
+  const describedBy = clsx(error && errorId, helperText && helperId) || undefined
   const shake = error ? (shakeKey % 2 === 0 ? 'animate-shake-a' : 'animate-shake-b') : ''
 
   const controlProps = {
@@ -40,7 +43,7 @@ export function TextField({ id, label, field, error, multiline, counter, shakeKe
     ...field,
     placeholder: ' ',
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? errorId : undefined,
+    'aria-describedby': describedBy,
   }
 
   const labelTone = error
@@ -80,6 +83,11 @@ export function TextField({ id, label, field, error, multiline, counter, shakeKe
       {error ? (
         <p id={errorId} role="alert" className="animate-fade-in-sm pl-4 text-[12.5px] text-error">
           {error}
+        </p>
+      ) : null}
+      {helperText ? (
+        <p id={helperId} className="pl-4 text-[12.5px] text-ink-muted">
+          {helperText}
         </p>
       ) : null}
     </div>

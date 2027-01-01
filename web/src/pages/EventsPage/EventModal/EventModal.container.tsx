@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 
 import { es } from '../../../i18n/es'
 import { useModalClose } from '../../../hooks/useModalClose'
+import { organizerIdsOf } from '../../../lib/organizers'
 import type { Event, EventType, User } from '../../../types'
 import { EventModal } from './EventModal'
 
@@ -26,7 +27,7 @@ const schema = z.object({
 })
 
 type FormValues = z.infer<typeof schema>
-type SubmitValues = Omit<FormValues, 'organizerId'> & { organizerId: string | null }
+type SubmitValues = Omit<FormValues, 'organizerId'> & { organizerIds: string[] }
 
 const editableTypes = new Set<EventType>(['regular', 'extended'])
 
@@ -49,7 +50,7 @@ export function EventModalContainer({ users, initial, onClose, onSubmit }: Props
           date: initial.date.slice(0, 10),
           eventType: editableTypes.has(initial.eventType) ? (initial.eventType as 'regular' | 'extended') : 'regular',
           attendeeIds: initial.attendeeIds,
-          organizerId: initial.organizerId ?? '',
+          organizerId: organizerIdsOf(initial)[0] ?? '',
         }
       : { title: '', description: '', date: '', eventType: 'regular', attendeeIds: [], organizerId: '' },
   })
@@ -78,9 +79,10 @@ export function EventModalContainer({ users, initial, onClose, onSubmit }: Props
     if (isClosing) {
       return
     }
-    const organizerId = values.eventType === 'extended' || values.organizerId === '' ? null : values.organizerId
+    const { organizerId, ...rest } = values
+    const organizerIds = rest.eventType === 'extended' || organizerId === '' ? [] : [organizerId]
     try {
-      await onSubmit({ ...values, organizerId })
+      await onSubmit({ ...rest, organizerIds })
     } catch {
       // The page already reported the error; keep the form open to retry.
       return

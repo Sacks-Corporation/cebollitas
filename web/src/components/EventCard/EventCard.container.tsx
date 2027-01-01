@@ -1,6 +1,8 @@
 import { es } from '../../i18n/es'
 import { memberFor, type AvatarMember } from '../../lib/avatars'
 import { EVENT_TYPE_STYLES } from '../../lib/eventTypes'
+import { formatNames, organizerLabel } from '../../lib/format'
+import { organizerIdsOf } from '../../lib/organizers'
 import type { Event, Trip } from '../../types'
 import { EventCard } from './EventCard'
 
@@ -27,9 +29,12 @@ export function EventCardContainer({ item, index, members, canEdit, canDelete, o
   const date = isTrip ? item.data.startDate : item.data.date
   const attendeesText = `${data.attendeeIds.length} ${es.eventAttendeesCount}`
 
+  const organizerNames = isTrip
+    ? []
+    : organizerIdsOf(item.data).flatMap((id) => members.get(id)?.displayName ?? [])
   const where = isTrip
     ? `${es.destinations}: ${item.data.destinations.join(' · ')}`
-    : `${es.organizer}: ${members.get(item.data.organizerId ?? '')?.displayName ?? es.noOrganizer}`
+    : `${organizerLabel(organizerNames.length)}: ${organizerNames.length ? formatNames(organizerNames) : es.noOrganizer}`
 
   return (
     <EventCard

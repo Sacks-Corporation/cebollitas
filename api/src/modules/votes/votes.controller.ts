@@ -7,6 +7,7 @@ import { httpError } from '../../common/http-errors';
 import { pyRound } from '../../common/py-compat';
 import { pyInt, pyModel, pyStr } from '../../common/validation/py-schema';
 import { ValidateRequest, VBody, VParams, VQuery } from '../../common/validation/request-validation';
+import { organizerIdsOf } from '../../core/organizers';
 import { sum, VoteService } from '../../core/vote.service';
 import { DataStoreService } from '../../persistence/data-store.service';
 
@@ -50,7 +51,9 @@ export class VotesController {
       throw httpError(403, 'Solo podés votar eventos en los que participaste.');
     }
 
-    if (currentUser.id === event.organizerId) throw httpError(403, 'El organizador no puede votar su propio evento.');
+    if (organizerIdsOf(event).includes(currentUser.id)) {
+      throw httpError(403, 'El organizador no puede votar su propio evento.');
+    }
 
     if (await this.votes.hasVoted(payload.eventId, currentUser.id)) throw httpError(400, 'Ya votaste este evento.');
 

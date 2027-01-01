@@ -133,7 +133,10 @@ export type Event = {
   imageUrl: string | null
   imagePosition: string | null
   attendeeIds: string[]
-  organizerId: string | null
+  /** Regular gatherings have 0 or 1; monthly events have 2 from 2027. Read through `lib/organizers`. */
+  organizerIds?: string[]
+  /** @deprecated Temporary, only for `lib/organizers`. */
+  organizerId?: string | null
   creatorId: string
   createdAt: string
   updatedAt: string
@@ -150,8 +153,14 @@ export type RankingRow = {
 }
 
 export type MonthlyEventCard = {
+  /** First month of the period. */
   month: number
-  organizerName: string
+  /** Months the card covers: one up to 2026, two from 2027. Read through `lib/organizers`. */
+  months?: number[]
+  /** Empty when nobody is assigned. Read through `lib/organizers`. */
+  organizerNames?: string[]
+  /** @deprecated Temporary, only for `lib/organizers`. */
+  organizerName?: string
   event: Event | null
   /** Average of the event's votes as a whole score; absent until the API ships it. */
   generalAverage?: number | null
@@ -207,6 +216,9 @@ export type EventDetail = {
   voteAverage: number | null
   generalAverage: number | null
   voteCount: number
-  organizer: UserRef | null
+  /** Read through `lib/organizers`. */
+  organizers?: UserRef[]
+  /** @deprecated Temporary, only for `lib/organizers`. */
+  organizer?: UserRef | null
   attendees: UserRef[]
 }

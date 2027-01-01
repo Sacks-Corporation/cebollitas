@@ -1,6 +1,7 @@
 /** Port of `services/scoring_service.py`. Scoring is automatic by `eventType`. */
 import { pyRound } from '../common/py-compat';
 import { Dict } from '../persistence/data-store.service';
+import { organizerIdsOf } from './organizers';
 
 export const ATTENDEE_POINTS = 30;
 export const ORGANIZER_POINTS = 40;
@@ -69,7 +70,7 @@ export function computeRankings(
 
   for (const event of events) {
     const eventType = event.eventType;
-    const organizerId = event.organizerId;
+    const organizerIds = organizerIdsOf(event);
     const extendedIds: string[] = event.extendedAttendeeIds ?? [];
     for (const attendeeId of event.attendeeIds ?? []) {
       add(attendance, attendeeId, 1);
@@ -78,7 +79,7 @@ export function computeRankings(
       if (eventType === 'extended') {
         add(totals, attendeeId, EXTENDED_POINTS);
       } else if (eventType === 'monthly_event') {
-        if (attendeeId === organizerId) {
+        if (organizerIds.includes(attendeeId)) {
           // Prefer the live average computed from actual votes; fall back to a
           // stored voteAverage when no votes are provided.
           let average: number | undefined = Object.prototype.hasOwnProperty.call(averages, event.id)
@@ -89,7 +90,7 @@ export function computeRankings(
         } else {
           add(totals, attendeeId, MONTHLY_ATTENDEE_POINTS);
         }
-      } else if (attendeeId === organizerId) {
+      } else if (organizerIds.includes(attendeeId)) {
         add(totals, attendeeId, ORGANIZER_POINTS);
       } else {
         add(totals, attendeeId, ATTENDEE_POINTS);

@@ -96,9 +96,13 @@ def main(argv=None) -> None:
     name_by_id = {user["_id"]: user["name"] for user in db.allowed_users.find({}, {"name": 1})}
     points = parse_ranking(args.ranking, set(name_by_id.values()))
     organized = Counter(
-        name_by_id.get(event.get("organizerId"))
-        for event in db.events.find({}, {"date": 1, "organizerId": 1})
+        name_by_id.get(organizer_id)
+        for event in db.events.find({}, {"date": 1, "organizerId": 1, "organizerIds": 1})
         if str(event.get("date", "")).startswith(str(args.year - 1))
+        # Events saved before `organizerIds` only have `organizerId`.
+        for organizer_id in (
+            event["organizerIds"] if isinstance(event.get("organizerIds"), list) else [event.get("organizerId")]
+        )
     )
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1_000_000)
     order, drawn = order_names(points, organized, seed)

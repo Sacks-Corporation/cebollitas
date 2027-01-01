@@ -68,7 +68,7 @@ const fixtures = {
   ],
   matches: [match('g26', '2026-04-01'), match('g27', '2027-04-01')],
   cebollitas_matches: [teamMatch('c26', '2026-05-01'), teamMatch('c27', '2027-05-01')],
-  monthly_assignments: { '2026': { '3': 'u1' }, '2027': { '3': 'u2' } },
+  monthly_assignments: { '2026': { '3': 'u1' }, '2027': { '3': 'u2', '4': 'u3' } },
   votes: [],
 };
 
@@ -251,7 +251,8 @@ describe('year scoping (HTTP)', () => {
   });
 
   describe('monthly events', () => {
-    const march = async (year?: string) => (await get('/api/monthly-events', year))[2];
+    const march = async (year?: string) =>
+      (await get('/api/monthly-events', year)).find((card: any) => card.months.includes(3));
 
     it('matches cards by month and year', async () => {
       expect(await march('2026')).toMatchObject({ organizerName: 'u1', event: { id: 'm26' } });
@@ -268,7 +269,7 @@ describe('year scoping (HTTP)', () => {
       const create = () => call('post', '/api/monthly-events/3/event', { as: 'u2' }).send(monthlyPayload('2027-03-15'));
       const created = await create().expect(201);
       expect(created.body.organizerId).toBe('u2');
-      expect((await create().expect(400)).body).toEqual({ detail: 'Ese mes ya tiene evento del mes.' });
+      expect((await create().expect(400)).body).toEqual({ detail: 'Ese bimestre ya tiene evento del mes.' });
       expect(storedIds('events')).toEqual(['e26', 'm26', 'e27', created.body.id]);
     });
 

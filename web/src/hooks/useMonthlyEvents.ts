@@ -22,7 +22,6 @@ type MonthlyEventPayload = {
   imageUrl: string
   imagePosition: string
   eventType: 'monthly_event'
-  organizerId: string | null
   attendeeIds: string[]
 }
 

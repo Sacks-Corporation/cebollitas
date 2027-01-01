@@ -68,6 +68,21 @@ also reads the old flat shape as 2026, so migrate existing data in this order:
 
 On Mongo, `--db` must equal `MONGODB_DB`.
 
+## Event organizers and bimesters
+
+Events are saved with `organizerIds` (array). Events stored before it (2025/2026)
+keep the legacy `organizerId` and are not migrated; read organizers only through
+`organizerIdsOf` (`src/core/organizers.ts`). Responses still include
+`organizerId`/`organizer` (the first one), and the payload still accepts
+`organizerId`, until the web no longer needs them. Regular gatherings allow a
+single organizer.
+
+From 2027 (`FIRST_BIMONTHLY_YEAR`, `src/common/bimester.ts`) the monthly event is
+bimonthly (Jan-Feb, Mar-Apr, ...) and organized by the two users assigned to
+those months: `GET /api/monthly-events` returns 6 cards, either organizer can
+create or edit it, and each gets the full organizer points. `cebollitas_matches`
+have their own, unrelated `organizerId`.
+
 ## Python scripts (`scripts/`)
 
 Excel loaders, the weekly Google Sheet ↔ Mongo sync (GitHub Actions), and the

@@ -6,7 +6,8 @@ import { useEventDetail } from '../../hooks/useEvents'
 import { useModalClose } from '../../hooks/useModalClose'
 import { useMyVote } from '../../hooks/useVotes'
 import { buildMemberMap, memberFor } from '../../lib/avatars'
-import { formatAverage, formatLongDate, formatMoney } from '../../lib/format'
+import { formatAverage, formatLongDate, formatMoney, formatNames, organizerLabel } from '../../lib/format'
+import { organizersOf } from '../../lib/organizers'
 import { canVoteEvent } from '../../lib/votes'
 import { resolveApiUrl } from '../../services/api'
 import type { Event, User } from '../../types'
@@ -33,7 +34,10 @@ export function MonthlyEventDetailModalContainer({ event, users, onClose, onVote
   let view: MonthlyDetailView | null = null
   if (detail) {
     const displayAverage = detail.generalAverage ?? detail.voteAverage ?? null
-    const eligibleVoters = detail.attendees.filter((attendee) => attendee.id !== detail.organizer?.id).length
+    const organizers = organizersOf(detail)
+    const organizerIds = new Set(organizers.map((organizer) => organizer.id))
+    const organizerNames = organizers.map((ref) => memberFor(members, ref.id, ref.name, ref.nickname).displayName)
+    const eligibleVoters = detail.attendees.filter((attendee) => !organizerIds.has(attendee.id)).length
     view = {
       title: detail.title,
       description: detail.description,
@@ -42,7 +46,7 @@ export function MonthlyEventDetailModalContainer({ event, users, onClose, onVote
       badgeLabel: es.eventTypeMonthly,
       info: [
         { label: es.date, value: formatLongDate(detail.date) },
-        { label: es.organizer, value: detail.organizer ? memberFor(members, detail.organizer.id, detail.organizer.name, detail.organizer.nickname).displayName : es.noOrganizer },
+        { label: organizerLabel(organizerNames.length), value: organizerNames.length ? formatNames(organizerNames) : es.noOrganizer },
         { label: es.location, value: detail.location || es.noValue },
         { label: es.amount, value: detail.amount ? formatMoney(detail.amount) : es.noValue },
       ],
